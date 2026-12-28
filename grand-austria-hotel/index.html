@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Grand Austria Hotel: Let's Waltz! 세팅 랜더마이저</title>
+  <style>
+    :root {
+      --bg: #f6f2e9;
+      --surface: #ffffff;
+      --surface-soft: #efe9dc;
+      --ink: #1f2a37;
+      --muted: #5d6978;
+      --line: #ded5c3;
+      --navy: #1d3557;
+      --navy-soft: #e7eef6;
+      --terracotta: #b84437;
+      --terracotta-soft: #f9ebe8;
+      --sage: #3f6f58;
+      --sage-soft: #e8f2ec;
+      --gold: #a97614;
+      --gold-soft: #fbf3df;
+      --purple: #6b4e90;
+      --purple-soft: #f0eaf7;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14181e;
+        --surface: #1d232b;
+        --surface-soft: #262e38;
+        --ink: #f1ede4;
+        --muted: #9aa7b8;
+        --line: #313b47;
+        --navy: #83aee0;
+        --navy-soft: #223042;
+        --terracotta: #e3826b;
+        --terracotta-soft: #3b2621;
+        --sage: #73b697;
+        --sage-soft: #20322a;
+        --gold: #e3b754;
+        --gold-soft: #372f1c;
+        --purple: #b79ce0;
+        --purple-soft: #2d253a;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      padding: 16px 14px calc(44px + env(safe-area-inset-bottom));
+    }
+
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .back-link:hover { color: var(--ink); border-color: var(--navy); }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-top: 14px;
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 12px; }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 72px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-toggle.active {
+      background: var(--navy-soft);
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn.primary { color: #0f1620; }
+    }
+
+    .btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat .k { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .stat .v { font-size: 17px; font-weight: 800; color: var(--ink); }
+    .stat .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.015em; }
+    .section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 11px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 11px; }
+
+    .card-box {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill.navy { background: var(--navy-soft); color: var(--navy); }
+    .pill.terra { background: var(--terracotta-soft); color: var(--terracotta); }
+    .pill.sage { background: var(--sage-soft); color: var(--sage); }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+
+    .item-title { font-size: 15px; font-weight: 800; }
+    .item-desc { font-size: 13px; color: var(--ink); }
+    .item-muted { font-size: 12px; color: var(--muted); }
+    .en-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+    .sub-pair {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 12.5px;
+    }
+
+    .sub-pair strong { display: block; font-size: 11px; margin-bottom: 2px; }
+    .sub-pair.bonus strong { color: var(--sage); }
+    .sub-pair.penalty strong { color: var(--terracotta); }
+
+    .extra-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+      font-size: 12.5px;
+    }
+
+    .extra-box strong { color: var(--gold); display: block; margin-bottom: 4px; }
+    .extra-list { margin: 4px 0 0; padding-left: 16px; }
+    .extra-list li { margin-bottom: 3px; }
+
+    .order-box {
+      background: var(--purple-soft);
+      border: 1px solid color-mix(in srgb, var(--purple) 30%, transparent);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .order-main { font-size: 14px; font-weight: 800; color: var(--purple); }
+    .order-sub { font-size: 12px; color: var(--muted); }
+
+    .checklist { display: flex; flex-direction: column; gap: 7px; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+
+    .check-item.done { opacity: 0.56; text-decoration: line-through; }
+
+    .check-item input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sage);
+      flex-shrink: 0;
+    }
+
+    .check-body { font-size: 13.5px; }
+    .check-body strong { color: var(--navy); margin-right: 5px; }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill { height: 100%; background: var(--sage); width: 0%; transition: width 0.2s ease; }
+
+    .note-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--gold-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+      border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #1f2a37;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="../">← 게임 목록</a>
+      <button type="button" class="btn small" id="toggleEnBtn">영문 원문 함께 보기: OFF</button>
+    </div>
+
+    <header>
+      <h1>🎻 Grand Austria Hotel: Let's Waltz!</h1>
+      <p>공식 통합 셋업 순서대로 황제 타일 · 목표(정치) 카드 · 비엔나 무도회장 · 독특한 호텔(특수 추가 추첨 자동 포함) · 선 플레이어와 체크리스트까지 한 번에 세팅해요.</p>
+    </header>
+
+    <section class="panel controls" aria-label="게임 옵션">
+      <div class="control-row">
+        <span class="control-label">인원수</span>
+        <div class="seg" id="playerSeg" role="group" aria-label="인원수 선택">
+          <button type="button" data-p="2">2인</button>
+          <button type="button" data-p="3">3인</button>
+          <button type="button" data-p="4">4인</button>
+        </div>
+        <span class="control-label" style="min-width:58px;margin-left:8px;">호텔 면</span>
+        <div class="seg" id="sideSeg" role="group" aria-label="호텔 면 선택">
+          <button type="button" data-side="random">랜덤</button>
+          <button type="button" data-side="day">낮(Day)</button>
+          <button type="button" data-side="night">밤(Night)</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">확장 모듈</span>
+        <button type="button" class="chip-toggle" id="mod1">M1 비엔나 무도회장</button>
+        <button type="button" class="chip-toggle" id="mod2">M2 셀러브리티</button>
+        <button type="button" class="chip-toggle" id="mod3">M3 독특한 호텔</button>
+        <button type="button" class="chip-toggle" id="mod4">M4 선 플레이어</button>
+        <button type="button" class="chip-toggle" id="mod5">M5 추가 카드</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="rerollAllBtn">🎲 전체 다시 섞기</button>
+        <button type="button" class="btn" id="pickOrderBtn">👑 선 플레이어 · 순서 뽑기</button>
+        <button type="button" class="btn" id="copyBtn">📋 결과 복사</button>
+        <button type="button" class="btn" id="resetChecksBtn">↺ 체크 초기화</button>
+      </div>
+
+      <div class="order-box">
+        <span class="order-main" id="orderMain">선 플레이어: 아직 뽑지 않았어요</span>
+        <span class="order-sub" id="orderSub">버튼을 눌러 순서를 정하세요</span>
+      </div>
+    </section>
+
+    <section class="stats" id="statsGrid" aria-label="자동 계산된 세팅 수량"></section>
+
+    <section class="panel" id="emperorSection">
+      <div class="section-head">
+        <div>
+          <h2>👑 1. 황제 타일 A · B · C (Step 1b)</h2>
+          <div class="section-sub" id="empSub"></div>
+        </div>
+        <button type="button" class="btn small" id="rerollEmpBtn">↻ 황제만 다시</button>
+      </div>
+      <div class="grid-3" id="emperorGrid"></div>
+    </section>
+
+    <section class="panel" id="objectiveSection">
+      <div class="section-head">
+        <div>
+          <h2>📜 2. 목표(정치) 카드 A · B · C (Step 1c)</h2>
+          <div class="section-sub" id="objSub"></div>
+        </div>
+        <button type="button" class="btn small" id="rerollObjBtn">↻ 목표만 다시</button>
+      </div>
+      <div class="grid-3" id="objectiveGrid"></div>
+    </section>
+
+    <section class="panel" id="ballroomSection">
+      <div class="section-head">
+        <div>
+          <h2>💃 3. 비엔나 무도회장 3곳 (M1 · Step 2)</h2>
+          <div class="section-sub" id="ballroomSub"></div>
+        </div>
+        <button type="button" class="btn small" id="rerollBallBtn">↻ 무도회장만 다시</button>
+      </div>
+      <div class="grid-3" id="ballroomGrid"></div>
+    </section>
+
+    <section class="panel" id="hotelSection">
+      <div class="section-head">
+        <div>
+          <h2>🏨 4. 독특한 호텔 입구 경매 풀 (M3 · Step 13)</h2>
+          <div class="section-sub" id="hotelSub"></div>
+        </div>
+        <button type="button" class="btn small" id="rerollHotelBtn">↻ 호텔만 다시</button>
+      </div>
+      <div class="grid-2" id="hotelGrid"></div>
+      <div class="note-box">
+        ※ <strong>Ninas Melange</strong> 또는 <strong>The Grand Wray Hotel</strong>이 뽑히면 메인 보드에 배치된 타일과 <strong>중복되지 않는 남은 카드/타일</strong>에서 자동으로 추가 추첨해 바로 아래 노란 상자에 표시해요!
+      </div>
+    </section>
+
+    <section class="panel" id="checklistSection">
+      <div class="section-head">
+        <div>
+          <h2>✅ 통합 셋업 순서 체크리스트</h2>
+          <div class="section-sub" id="checkCountText">0 / 0 완료</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="checklist" id="checklistContainer"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'gah_lets_waltz_setup_v1';
+
+    const EMPEROR_TILES = {
+      A: [
+        { id: 'EA1', src: '기본', bonus: '3 크로네 획득', penalty: '3 크로네 지불 또는 -5점', en: 'Bonus: 3 krones / Penalty: lose 3 krones or 5 VP' },
+        { id: 'EA2', src: '기본', bonus: '원하는 음식·음료 2개 획득', penalty: '주방의 모든 음식·음료 반납', en: 'Bonus: any 2 dishes/drinks / Penalty: return everything in kitchen' },
+        { id: 'EA3', src: '기본', bonus: '직원 3장 뽑아 1장 3크로네 할인 고용(나머지는 덱 아래)', penalty: '손패 직원 2장 덱 아래로(부족 시 -5점)', en: 'Bonus: draw 3 Staff, play 1 for 3 less / Penalty: 2 Staff under deck or 5 VP' },
+        { id: 'EA4', src: '기본', bonus: '객실 1칸 무료 준비', penalty: '-5점 또는 가장 높은 층 빈 객실 1칸 제거', en: 'Bonus: prepare a room free / Penalty: 5 VP or remove highest vacant room' },
+        { id: 'EA5', src: 'M1', bonus: '샴페인 2개 획득', penalty: '샴페인 2개 반납(부족 시 -5점)', en: 'Bonus: 2 champagne / Penalty: return 2 champagne or 5 VP' },
+        { id: 'EA6', src: 'M5', bonus: '2크로네 + 음식/음료 1개 획득', penalty: '2크로네와 음식/음료 1개 지불(불가 시 -5점)', en: 'Bonus: 2 krones + 1 dish/drink / Penalty: pay both or 5 VP' }
+      ],
+      B: [
+        { id: 'EB1', src: '기본', bonus: '슈트루델·케이크·와인·커피 각 1개 획득', penalty: '손님 위와 주방의 모든 음식·음료 반납', en: 'Bonus: 1 of each dish/drink / Penalty: empty guests & kitchen' },
+        { id: 'EB2', src: '기본', bonus: '5 크로네 획득', penalty: '5 크로네 지불 또는 -7점', en: 'Bonus: 5 krones / Penalty: lose 5 krones or 7 VP' },
+        { id: 'EB3', src: '기본', bonus: '직원 3장 뽑아 1장 무료 고용(나머지는 덱 아래)', penalty: '손패 직원 3장 덱 아래로(부족 시 -7점)', en: 'Bonus: draw 3 Staff, play 1 free / Penalty: 3 Staff under deck or 7 VP' },
+        { id: 'EB4', src: '기본', bonus: '1~2층 인접 칸에 점유된 객실 1칸(색 무관) 무료 배치', penalty: '-7점 또는 가장 높은 층 빈 객실 2칸 제거', en: 'Bonus: occupied room in row 1-2 free / Penalty: 7 VP or remove 2 vacant rooms' },
+        { id: 'EB5', src: 'M1', bonus: '무료 댄서 1명 배치', penalty: '가운데 무도회장 댄서 1명 제거 또는 -7점', en: 'Bonus: 1 free dancer / Penalty: remove 1 dancer from middle ballroom or 7 VP' },
+        { id: 'EB6', src: 'M5', bonus: '직원 3장 뽑기 + 4점', penalty: '손패 직원 3장 덱 아래로 또는 -7점', en: 'Bonus: draw 3 Staff + 4 VP / Penalty: 3 Staff from hand or 7 VP' }
+      ],
+      C: [
+        { id: 'EC1', src: '기본', bonus: '+8점', penalty: '-8점', en: 'Bonus: 8 VP / Penalty: lose 8 VP' },
+        { id: 'EC2', src: '기본', bonus: '아무 인접 칸에 점유된 객실 1칸(색 무관) 무료 배치', penalty: '가장 높은 층부터 점유된 객실 2칸 제거', en: 'Bonus: occupied room anywhere free / Penalty: remove 2 occupied rooms' },
+        { id: 'EC3', src: '기본', bonus: '고용한 직원 카드 1장당 +2점', penalty: '고용한 직원 카드 1장당 -2점', en: 'Bonus: +2 VP per hired Staff / Penalty: -2 VP per hired Staff' },
+        { id: 'EC4', src: '기본', bonus: '손패 직원 1장 무료 고용', penalty: '게임 종료 점수 아이콘 직원 1장 제거 또는 -10점', en: 'Bonus: play Staff from hand free / Penalty: discard game-end Staff or 10 VP' },
+        { id: 'EC5', src: 'M1', bonus: '배치한 댄서 1명당 +2점', penalty: '오른쪽 무도회장 댄서 2명 제거 또는 -10점', en: 'Bonus: +2 VP per dancer / Penalty: remove 2 dancers from rightmost ballroom or 10 VP' },
+        { id: 'EC6', src: 'M5', bonus: '달성한 목표 마커 1개당 +5점', penalty: '모든 돈과 주방 음식·음료 상실', en: 'Bonus: +5 VP per objective marker / Penalty: lose all money & kitchen items' }
+      ]
+    };
+
+    const OBJECTIVE_CARDS = {
+      A: [
+        { id: 'OA1', src: '기본', desc: '20 크로네 이상 보유', en: 'Have 20+ krones.' },
+        { id: 'OA2', src: '기본', desc: '황제 트랙 10칸 이상 도달', en: 'Be on space 10+ of the Emperor track.' },
+        { id: 'OA3', src: '기본', desc: '직원 카드 6장 이상 고용', en: 'Have hired 6+ Staff cards.' },
+        { id: 'OA4', src: '기본', desc: '호텔 보드에 객실 타일 12개 이상 배치', en: 'Have 12+ Room tiles on your board.' },
+        { id: 'OA5', src: 'M1', desc: '주방에 샴페인 7개 이상 보유 (#163)', en: 'Have 7+ champagne in your kitchen.' },
+        { id: 'OA6', src: 'M5', desc: '주방에 음식·음료 4종 각 3개 이상 보유 (#180)', en: 'Have 3+ of each dish and drink in your kitchen.' }
+      ],
+      B: [
+        { id: 'OB1', src: '기본', desc: '2개 이상의 가로 층(Row) 전체 객실 점유', en: 'All rooms in 2+ rows occupied.' },
+        { id: 'OB2', src: '기본', desc: '2개 이상의 세로 열(Column) 전체 객실 점유', en: 'All rooms in 2+ columns occupied.' },
+        { id: 'OB3', src: '기본', desc: '6개 이상의 같은 색 그룹(Group) 완성 점유', en: '6+ room groups fully occupied.' },
+        { id: 'OB4', src: '기본', desc: '한 가지 색상의 모든 객실 점유', en: 'All rooms of one color occupied.' },
+        { id: 'OB5', src: 'M1', desc: '무도회장·발코니 합쳐 댄서 7명 이상 배치 (#164)', en: '7+ dancers across ballrooms (incl. balcony).' },
+        { id: 'OB6', src: 'M5', desc: '가장 위층에 점유된 객실 3개 이상 (#181)', en: '3+ occupied rooms on the top floor.' }
+      ],
+      C: [
+        { id: 'OC1', src: '기본', desc: '빨강·노랑·파랑 점유 객실 각 3개 이상', en: '3+ occupied rooms of each color.' },
+        { id: 'OC2', src: '기본', desc: '빨강 4개 이상 + 노랑 3개 이상 점유', en: '4+ red and 3+ yellow occupied rooms.' },
+        { id: 'OC3', src: '기본', desc: '노랑 4개 이상 + 파랑 3개 이상 점유', en: '4+ yellow and 3+ blue occupied rooms.' },
+        { id: 'OC4', src: '기본', desc: '파랑 4개 이상 + 빨강 3개 이상 점유', en: '4+ blue and 3+ red occupied rooms.' },
+        { id: 'OC5', src: 'M1', desc: '초록 손님 4명 이상 주문 완료 (#165)', en: 'Completed orders of 4+ green guests.' },
+        { id: 'OC6', src: 'M5', desc: '메뉴 3개 이상 주문한 손님 5명 이상 완료 (#182)', en: 'Completed 5+ guests with 3+ items each.' }
+      ]
+    };
+
+    const BALLROOMS = [
+      { id: 'B1', name: 'Apollosaal', rowBonus: '상단: 3크로네 / 중단: 2크로네', scoring: '내 댄서 수 × 가장 높은 층 번호(1/2/3)', en: 'Top 3 krones / Mid 2 krones. Score: dancers × highest row (1/2/3).' },
+      { id: 'B2', name: 'Goldener Strauß', rowBonus: '상단: 황제 +3 / 중단: 황제 +1', scoring: '층별 1위 7점 · 2위 2점 (2인 게임은 중단 없음)', en: 'Top +3 / Mid +1 Emperor. Per row: 7/2 VP (no middle row in 2p).' },
+      { id: 'B3', name: 'Odeonsaal', rowBonus: '상단: 아무 객실 점유 +3점 / 중단: 1~3층 객실 점유', scoring: '댄서 1/2/3/4/5+명 → 1/4/9/16/25점 (n²)', en: 'Occupy any room +3 VP / floor 1-3 room. Score: 1/4/9/16/25 VP.' },
+      { id: 'B4', name: 'Zum Sperl', rowBonus: '상단: 슈트루델·와인·커피 / 중단: 케이크 1', scoring: '총합 순위: 2인 10/3점, 3~4인 15/10/5점', en: 'Top strudel/wine/coffee / Mid cake. Rank: 10/3 (2p), 15/10/5 (3-4p).' },
+      { id: 'B5', name: 'Zur Kettenbrücke', rowBonus: '상단: +5점 / 중단: +2점', scoring: '댄서 2명당 7점 (내림)', en: 'Top 5 VP / Mid 2 VP. Score: 7 VP per pair of dancers.' }
+    ];
+
+    const HOTEL_ENTRANCES = [
+      { id: 'H1', name: 'Chateau Paulwei', start: '케이크·와인·커피 각 1 + 초반 객실 2칸 추가 준비 가능(비용 지불)', ability: '그룹 보너스표가 전용 점수/보상표로 교체됨', requiresM1: false, en: 'Start: cake/wine/coffee (+2 paid rooms). Custom occupancy bonus chart.' },
+      { id: 'H2', name: 'Corogari Zant-Mainz', start: '슈트루델·와인 각 1', ability: '매 라운드 두 번째 주사위(M4는 열쇠 포함) 가져갈 때 합 눈금 보너스', requiresM1: false, en: 'Start: strudel/wine. Bonus based on sum of 2 dice.' },
+      { id: 'H3', name: 'Dove', start: '슈트루델·와인 각 1 + 무료 4번째 객실 준비 + 보너스 토큰 5개', ability: '세로 열(상단)·가로 층(하단) 완성 시 보너스 토큰 선택 획득', requiresM1: false, special: 'dove', en: 'Start: strudel/wine + 4th free room + 5 bonus tokens.' },
+      { id: 'H4', name: 'Kaufman', start: '음식·음료 4종 각 1 + 초기 손님 1명 무료 추가 선택 가능', ability: '카페 테이블 4개 + 손님 1명 더 데려오기 + 라운드 말 완료 손님 수 점수', requiresM1: false, en: 'Start: all 4 items + optional 2nd guest. 4th café table + round-end VP.' },
+      { id: 'H5', name: 'Mayenfels', start: '케이크·커피 각 1 + 직원 1장 뽑고 3크로네 할인 고용', ability: '직원 카드 플레이할 때마다 1크로네 + 직원 1장 드로우', requiresM1: false, en: 'Start: cake/coffee + draw & play Staff (-3 krones). +1 krone & draw per Staff.' },
+      { id: 'H6', name: 'Ninas Melange', start: '음식·음료 4종 각 1 + 개인 목표 카드 3장(A/B/C 각 1)', ability: '개인 목표 달성 라운드별 15/10/5점 (종료 시 총합 추가 점수)', requiresM1: false, special: 'ninas', en: 'Start: all 4 items + 3 personal objectives (A/B/C).' },
+      { id: 'H7', name: 'The Grand Wray Hotel', start: '슈트루델 1 + 황제 트랙 +2 + 황제 타일 6장(A/B/C 각 2)', ability: '턴당 1회 황제 트랙 1~3칸 후퇴 → 전용 황제 타일 보상 획득', requiresM1: false, special: 'wray', en: 'Start: strudel + Emperor +2 + 6 extra Emperor tiles (2 each A/B/C).' },
+      { id: 'H8', name: 'The Kozi Palace, Vienna', start: '케이크·커피 각 1', ability: '액션 쓸 때 인접 칸 주사위 1개를 현재 칸으로 옮겨 눈금 변경 가능', requiresM1: false, en: 'Start: cake/coffee. Move 1 die from adjacent action space.' },
+      { id: 'H9', name: 'The Ren', start: '슈트루델·케이크·와인 각 1 + 추가 샴페인 1', ability: 'M1 비엔나 무도회장 전용 호텔 입구', requiresM1: true, en: 'M1+M3 only. Start: strudel/cake/wine + 1 extra champagne.' }
+    ];
+
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const defaultState = () => ({
+      players: 4,
+      sidePref: 'random',
+      chosenSide: null,
+      m1: true,
+      m2: true,
+      m3: true,
+      m4: true,
+      m5: true,
+      showEn: false,
+      turnOrder: null,
+      emperor: null,
+      objectives: null,
+      ballrooms: null,
+      hotels: null,
+      ninasExtras: null,
+      wrayExtras: null,
+      checks: {}
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function getEmpPool(letter) {
+      return EMPEROR_TILES[letter].filter((t) =>
+        t.src === '기본' || (t.src === 'M1' && state.m1) || (t.src === 'M5' && state.m5)
+      );
+    }
+
+    function getObjPool(letter) {
+      return OBJECTIVE_CARDS[letter].filter((c) =>
+        c.src === '기본' || (c.src === 'M1' && state.m1) || (c.src === 'M5' && state.m5)
+      );
+    }
+
+    function rollEmperor() {
+      state.emperor = {
+        A: shuffle(getEmpPool('A'))[0],
+        B: shuffle(getEmpPool('B'))[0],
+        C: shuffle(getEmpPool('C'))[0]
+      };
+      if (state.hotels && state.hotels.some((h) => h.special === 'wray')) rollWrayExtras();
+    }
+
+    function rollObjectives() {
+      state.objectives = {
+        A: shuffle(getObjPool('A'))[0],
+        B: shuffle(getObjPool('B'))[0],
+        C: shuffle(getObjPool('C'))[0]
+      };
+      if (state.hotels && state.hotels.some((h) => h.special === 'ninas')) rollNinasExtras();
+    }
+
+    function rollBallrooms() {
+      state.ballrooms = shuffle(BALLROOMS).slice(0, 3);
+    }
+
+    function rollNinasExtras() {
+      const pick = (letter) => {
+        const usedId = state.objectives && state.objectives[letter] ? state.objectives[letter].id : null;
+        return shuffle(getObjPool(letter).filter((c) => c.id !== usedId))[0];
+      };
+      state.ninasExtras = { A: pick('A'), B: pick('B'), C: pick('C') };
+    }
+
+    function rollWrayExtras() {
+      const pick2 = (letter) => {
+        const usedId = state.emperor && state.emperor[letter] ? state.emperor[letter].id : null;
+        return shuffle(getEmpPool(letter).filter((t) => t.id !== usedId)).slice(0, 2);
+      };
+      state.wrayExtras = { A: pick2('A'), B: pick2('B'), C: pick2('C') };
+    }
+
+    function rollHotels() {
+      const pool = HOTEL_ENTRANCES.filter((h) => !h.requiresM1 || state.m1);
+      state.hotels = shuffle(pool).slice(0, state.players);
+      if (state.hotels.some((h) => h.special === 'ninas')) rollNinasExtras();
+      else state.ninasExtras = null;
+      if (state.hotels.some((h) => h.special === 'wray')) rollWrayExtras();
+      else state.wrayExtras = null;
+    }
+
+    function rollSide() {
+      if (state.sidePref === 'day') state.chosenSide = '낮(Day)';
+      else if (state.sidePref === 'night') state.chosenSide = '밤(Night)';
+      else state.chosenSide = Math.random() < 0.5 ? '낮(Day)' : '밤(Night)';
+    }
+
+    function ensureRolled() {
+      if (!state.emperor) rollEmperor();
+      if (!state.objectives) rollObjectives();
+      if (!state.ballrooms) rollBallrooms();
+      if (!state.hotels) rollHotels();
+      if (!state.chosenSide) rollSide();
+      saveState();
+    }
+
+    function getDiceInfo() {
+      const total = state.players === 2 ? 10 : state.players === 3 ? 12 : 14;
+      return state.m2 ? { total, label: `흰 ${total - 3} + 컬러 3` } : { total, label: `흰 주사위 ${total}개` };
+    }
+
+    function getChecklist() {
+      const d = getDiceInfo();
+      const sideText = state.chosenSide || '낮/밤 합의';
+      const items = [
+        { id: 'c1', step: '공용 1', text: `메인 보드를 중앙에 두고 라운드 마커를 1칸에 놓습니다. 위에서 뽑은 황제 타일 A/B/C(3·5·7라운드)와 목표 카드 A/B/C를 배치합니다.` },
+        { id: 'c1d', step: '공용 1d', text: `${state.m1 ? 'M1 신규 손님 카드를 섞고 ' : ''}손님 대기열에 5장을 무작위로 공개합니다.` }
+      ];
+      if (state.m1) {
+        items.push({ id: 'c2', step: '공용 2 (M1)', text: `위에서 뽑은 무도회장 3곳을 ${state.players === 2 ? '2인 면' : '3~4인 면'}이 위로 오게 좌→우 순서로 놓고, 라운드 타일(3/5/7)과 오른쪽 발코니 보드를 붙입니다.` });
+      }
+      items.push({
+        id: 'c3',
+        step: '공용 3',
+        text: `액션 보드 배치${state.m1 ? ' + 샴페인 오버레이(밝은 면)' : ''}${state.m4 ? ' + 왼쪽 선 플레이어 확장판 & 마스터 키' : ''}. 주사위 ${d.total}개(${d.label}) 준비.`
+      });
+      if (state.m2) {
+        items.push({ id: 'c4', step: '공용 4 (M2)', text: `액션 보드 위에 라운지 보드를 두고, 셀러브리티 타일을 섞어(${state.m1 ? '전체 포함' : '무도회장 아이콘 타일 제외!'}) 3장 공개합니다.` });
+      }
+      items.push({ id: 'c5', step: '공용 5–8', text: `음식·음료${state.m1 ? '·샴페인' : ''} 공급처, 객실 타일, 직원 카드 덱(${(state.m1 || state.m5) ? '확장 직원 포함' : '기본'})과 요약표를 둡니다.` });
+      items.push({
+        id: 'c9',
+        step: '개인 9',
+        text: state.m4
+          ? 'M4 신규 턴 순서 타일로 선 플레이어부터 시계 방향 배분! (시작 시 마스터 키는 아무도 가지지 않아요.)'
+          : '기본 턴 순서 타일을 선 플레이어부터 시계 방향 배분합니다.'
+      });
+      items.push({
+        id: 'c10',
+        step: '개인 10',
+        text: `호텔 보드(${sideText})와 마커 6개 준비. 점수(0/75), 황제(0) 배치. 돈 마커는 ${state.m4 ? '순서대로 9/10/11/12크로네' : '모두 10크로네'}에 둡니다.`
+      });
+      items.push({
+        id: 'c11',
+        step: '개인 11',
+        text: state.m3
+          ? `주방에 음식·음료를 아직 두지 마세요!${state.m1 ? ' (M1+M3 동시 사용: 샴페인 1개만 먼저 둡니다.)' : ''}`
+          : `주방에 슈트루델·케이크·와인·커피 각 1개${state.m1 ? ' + 샴페인 1개' : ''}를 둡니다.`
+      });
+      items.push({ id: 'c12', step: '개인 12', text: '기본 규칙대로 초기 객실 3칸을 준비하고 직원 카드를 뽑아 드래프트합니다.' });
+      if (state.m3) {
+        items.push({ id: 'c13', step: '개인 13 (M3)', text: '위에서 추첨한 독특한 호텔 입구를 0크로네부터 경매합니다(낙찰가만큼 돈 차감, 시작 물품 즉시 획득).' });
+      }
+      if (state.m1) {
+        items.push({ id: 'c14', step: '개인 14 (M1)', text: `리허설룸 4개 중 ${state.players}개를 펼쳐 선 오른쪽 플레이어부터 반시계 방향으로 고르고, 댄서 10명을 1/2/3/4칸에 배치합니다.` });
+      }
+      items.push({ id: 'c15', step: '개인 15', text: '선 오른쪽 플레이어부터 반시계 방향으로 대기열에서 초기 손님 1명을 무료로 데려옵니다(매번 보충).' });
+      return items;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function render() {
+      document.querySelectorAll('#playerSeg button').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.p) === state.players);
+      });
+      document.querySelectorAll('#sideSeg button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.side === state.sidePref);
+      });
+      ['m1', 'm2', 'm3', 'm4', 'm5'].forEach((k) => {
+        document.getElementById(`mod${k[1]}`).classList.toggle('active', state[k]);
+      });
+      document.getElementById('toggleEnBtn').textContent = `영문 원문 함께 보기: ${state.showEn ? 'ON' : 'OFF'}`;
+
+      // Order
+      const orderMain = document.getElementById('orderMain');
+      const orderSub = document.getElementById('orderSub');
+      if (state.turnOrder) {
+        const moneyMap = [9, 10, 11, 12];
+        orderMain.textContent = `👑 선 플레이어: P${state.turnOrder[0]}번`;
+        orderSub.textContent = state.m4
+          ? state.turnOrder.map((p, i) => `${i + 1}번 P${p}(${moneyMap[i]}크로네)`).join(' → ')
+          : `턴 순서: ${state.turnOrder.map((p) => `P${p}`).join(' → ')} (모두 10크로네)`;
+      } else {
+        orderMain.textContent = '선 플레이어: 아직 뽑지 않았어요';
+        orderSub.textContent = state.m4 ? 'M4 켜짐: 1~4번 시작 자금 9/10/11/12크로네' : '기본: 모두 10크로네';
+      }
+
+      // Stats
+      const d = getDiceInfo();
+      const empPoolCount = getEmpPool('A').length;
+      const objPoolCount = getObjPool('A').length;
+      const activeModCount = ['m1', 'm2', 'm3', 'm4', 'm5'].filter((k) => state[k]).length;
+      document.getElementById('statsGrid').innerHTML = [
+        { k: '주사위', v: `${d.total}개`, s: d.label },
+        { k: '호텔 면', v: state.chosenSide, s: state.sidePref === 'random' ? '랜덤 추첨' : '직접 선택' },
+        { k: '시작 자금', v: state.m4 ? '9~12' : '10 크로네', s: state.m4 ? '순서별 차등 (M4)' : '전원 동일' },
+        { k: '황제/목표 풀', v: `각 ${empPoolCount} / ${objPoolCount}장`, s: 'A·B·C 카테고리별' },
+        { k: '활성 모듈', v: `${activeModCount} / 5개`, s: 'Let\'s Waltz!' }
+      ].map((st) => `
+        <div class="stat">
+          <div class="k">${st.k}</div>
+          <div class="v">${st.v}</div>
+          <div class="s">${st.s}</div>
+        </div>
+      `).join('');
+
+      // Emperor
+      document.getElementById('empSub').textContent = `카테고리별 ${empPoolCount}장 풀에서 1장씩 추첨 (3·5·7라운드 종료 시 정산)`;
+      document.getElementById('emperorGrid').innerHTML = [
+        { letter: 'A', round: '3라운드' },
+        { letter: 'B', round: '5라운드' },
+        { letter: 'C', round: '7라운드' }
+      ].map(({ letter, round }) => {
+        const t = state.emperor[letter];
+        return `
+          <div class="card-box">
+            <div class="slot-head">
+              <span class="pill navy">${letter} · ${round}</span>
+              <span class="pill ${t.src === 'M1' ? 'purple' : t.src === 'M5' ? 'gold' : 'sage'}">${t.src}</span>
+            </div>
+            <div class="sub-pair bonus"><strong>▲ 보너스 (3칸 이상)</strong>${t.bonus}</div>
+            <div class="sub-pair penalty"><strong>▼ 패널티 (0칸)</strong>${t.penalty}</div>
+            ${state.showEn ? `<div class="en-note">${t.en}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Objectives
+      document.getElementById('objSub').textContent = `카테고리별 ${objPoolCount}장 풀에서 1장씩 추첨 (1위 15점 / 2위 10점 / 3위 5점)`;
+      document.getElementById('objectiveGrid').innerHTML = ['A', 'B', 'C'].map((letter) => {
+        const c = state.objectives[letter];
+        return `
+          <div class="card-box">
+            <div class="slot-head">
+              <span class="pill navy">목표 ${letter}</span>
+              <span class="pill ${c.src === 'M1' ? 'purple' : c.src === 'M5' ? 'gold' : 'sage'}">${c.src}</span>
+            </div>
+            <div class="item-desc" style="font-weight:700;">${c.desc}</div>
+            ${state.showEn ? `<div class="en-note">${c.en}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Ballrooms
+      const ballSec = document.getElementById('ballroomSection');
+      ballSec.style.display = state.m1 ? '' : 'none';
+      if (state.m1) {
+        document.getElementById('ballroomSub').textContent = `5곳 중 3곳 추첨 · ${state.players === 2 ? '2인 면' : '3~4인 면'}으로 좌→우 배치 (오른쪽에 발코니 연결)`;
+        document.getElementById('ballroomGrid').innerHTML = state.ballrooms.map((b, idx) => {
+          const rnd = [3, 5, 7][idx];
+          return `
+            <div class="card-box">
+              <div class="slot-head">
+                <span class="pill purple">${idx + 1}번째 · ${rnd}R 정산</span>
+                <span class="pill sage">${idx === 2 ? '발코니 연결' : '무도회장'}</span>
+              </div>
+              <div class="item-title">${b.name}</div>
+              <div class="item-muted"><strong>층 보너스:</strong> ${b.rowBonus}</div>
+              <div class="item-desc"><strong>점수:</strong> ${b.scoring}</div>
+              ${state.showEn ? `<div class="en-note">${b.en}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Hotels
+      const hotelSec = document.getElementById('hotelSection');
+      hotelSec.style.display = state.m3 ? '' : 'none';
+      if (state.m3) {
+        const poolCount = state.m1 ? 9 : 8;
+        document.getElementById('hotelSub').textContent = `${poolCount}곳 중 ${state.players}곳 추첨 (${state.m1 ? 'The Ren 포함' : 'The Ren 제외'})`;
+        document.getElementById('hotelGrid').innerHTML = state.hotels.map((h) => {
+          let extraHtml = '';
+          if (h.special === 'dove') {
+            extraHtml = `<div class="extra-box"><strong>🎁 Dove 추가 세팅</strong>보너스 토큰 5개를 앞면으로 타일 옆에 배치하세요.</div>`;
+          } else if (h.special === 'ninas' && state.ninasExtras) {
+            extraHtml = `
+              <div class="extra-box">
+                <strong>📜 Ninas Melange 개인 목표 3장 (중복 제외 자동 추첨)</strong>
+                <ul class="extra-list">
+                  <li><strong>A:</strong> ${state.ninasExtras.A.desc}</li>
+                  <li><strong>B:</strong> ${state.ninasExtras.B.desc}</li>
+                  <li><strong>C:</strong> ${state.ninasExtras.C.desc}</li>
+                </ul>
+              </div>
+            `;
+          } else if (h.special === 'wray' && state.wrayExtras) {
+            extraHtml = `
+              <div class="extra-box">
+                <strong>👑 Grand Wray 추가 황제 타일 6장 (중복 제외 자동 추첨)</strong>
+                <ul class="extra-list">
+                  <li><strong>A:</strong> ${state.wrayExtras.A.map((t) => t.bonus).join(' / ')}</li>
+                  <li><strong>B:</strong> ${state.wrayExtras.B.map((t) => t.bonus).join(' / ')}</li>
+                  <li><strong>C:</strong> ${state.wrayExtras.C.map((t) => t.bonus).join(' / ')}</li>
+                </ul>
+              </div>
+            `;
+          }
+          return `
+            <div class="card-box">
+              <div class="slot-head">
+                <span class="item-title">${h.name}</span>
+                ${h.requiresM1 ? '<span class="pill purple">M1 전용</span>' : '<span class="pill terra">경매</span>'}
+              </div>
+              <div class="item-muted"><strong>시작:</strong> ${h.start}</div>
+              <div class="item-desc"><strong>능력:</strong> ${h.ability}</div>
+              ${extraHtml}
+              ${state.showEn ? `<div class="en-note">${h.en}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Checklist
+      const items = getChecklist();
+      const done = items.filter((it) => state.checks[it.id]).length;
+      document.getElementById('checkCountText').textContent = `${done} / ${items.length} 완료`;
+      document.getElementById('progressFill').style.width = `${Math.round((done / items.length) * 100)}%`;
+      document.getElementById('checklistContainer').innerHTML = items.map((it) => {
+        const checked = !!state.checks[it.id];
+        return `
+          <label class="check-item ${checked ? 'done' : ''}">
+            <input type="checkbox" data-check="${it.id}" ${checked ? 'checked' : ''} />
+            <span class="check-body"><strong>${it.step}</strong>${it.text}</span>
+          </label>
+        `;
+      }).join('');
+      document.querySelectorAll('[data-check]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          state.checks[cb.dataset.check] = cb.checked;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    // Events
+    document.querySelectorAll('#playerSeg button').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.players = Number(b.dataset.p);
+        state.turnOrder = null;
+        rollHotels();
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('#sideSeg button').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.sidePref = b.dataset.side;
+        rollSide();
+        saveState();
+        render();
+      });
+    });
+
+    ['m1', 'm2', 'm3', 'm4', 'm5'].forEach((k) => {
+      document.getElementById(`mod${k[1]}`).addEventListener('click', () => {
+        state[k] = !state[k];
+        if (k === 'm1' || k === 'm5') {
+          rollEmperor();
+          rollObjectives();
+        }
+        if (k === 'm1') {
+          rollHotels();
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('toggleEnBtn').addEventListener('click', () => {
+      state.showEn = !state.showEn;
+      saveState();
+      render();
+    });
+
+    document.getElementById('rerollAllBtn').addEventListener('click', () => {
+      rollSide();
+      rollEmperor();
+      rollObjectives();
+      rollBallrooms();
+      rollHotels();
+      saveState();
+      render();
+      showToast('전체 세팅을 새로 섞었어요!');
+    });
+
+    document.getElementById('rerollEmpBtn').addEventListener('click', () => {
+      rollEmperor();
+      saveState();
+      render();
+      showToast('황제 타일 A·B·C를 다시 뽑았어요!');
+    });
+
+    document.getElementById('rerollObjBtn').addEventListener('click', () => {
+      rollObjectives();
+      saveState();
+      render();
+      showToast('목표 카드 A·B·C를 다시 뽑았어요!');
+    });
+
+    document.getElementById('rerollBallBtn').addEventListener('click', () => {
+      rollBallrooms();
+      saveState();
+      render();
+      showToast('무도회장 3곳을 다시 뽑았어요!');
+    });
+
+    document.getElementById('rerollHotelBtn').addEventListener('click', () => {
+      rollHotels();
+      saveState();
+      render();
+      showToast('호텔 입구를 다시 추첨했어요!');
+    });
+
+    document.getElementById('pickOrderBtn').addEventListener('click', () => {
+      const players = Array.from({ length: state.players }, (_, i) => i + 1);
+      state.turnOrder = shuffle(players);
+      saveState();
+      render();
+      showToast(`선 플레이어: P${state.turnOrder[0]}번!`);
+    });
+
+    document.getElementById('resetChecksBtn').addEventListener('click', () => {
+      state.checks = {};
+      saveState();
+      render();
+      showToast('체크리스트를 초기화했어요.');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const mods = ['m1', 'm2', 'm3', 'm4', 'm5'].filter((k) => state[k]).map((k) => k.toUpperCase()).join(', ') || '기본만';
+      const lines = [
+        `[Grand Austria Hotel: Let's Waltz! - ${state.players}인]`,
+        `모듈: ${mods} | 호텔 면: ${state.chosenSide} | 주사위: ${getDiceInfo().label}`,
+        state.turnOrder ? `선 플레이어 순서: ${state.turnOrder.map((p) => `P${p}`).join(' → ')}` : '',
+        '',
+        '[황제 타일]',
+        `A(3R): ${state.emperor.A.bonus} / ${state.emperor.A.penalty}`,
+        `B(5R): ${state.emperor.B.bonus} / ${state.emperor.B.penalty}`,
+        `C(7R): ${state.emperor.C.bonus} / ${state.emperor.C.penalty}`,
+        '',
+        '[목표 카드]',
+        `A: ${state.objectives.A.desc}`,
+        `B: ${state.objectives.B.desc}`,
+        `C: ${state.objectives.C.desc}`,
+        state.m1 ? `\n[무도회장]\n3R: ${state.ballrooms[0].name} → 5R: ${state.ballrooms[1].name} → 7R: ${state.ballrooms[2].name}` : '',
+        state.m3 ? `\n[독특한 호텔 입구]\n${state.hotels.map((h) => `- ${h.name}`).join('\n')}` : ''
+      ].filter((x) => x !== '');
+
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('세팅 결과를 복사했어요!');
+      } catch {
+        showToast('복사에 실패했어요. 브라우저 권한을 확인해 주세요.');
+      }
+    });
+
+    ensureRolled();
+    render();
+  </script>
+</body>
+</html>
