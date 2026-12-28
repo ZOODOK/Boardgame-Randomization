@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Abroad 보드게임 세팅 랜더마이저</title>
+  <style>
+    :root {
+      --bg: #f6f2e9;
+      --surface: #ffffff;
+      --surface-soft: #efe9dc;
+      --ink: #1f2a37;
+      --muted: #5d6978;
+      --line: #ded5c3;
+      --navy: #1d3557;
+      --navy-soft: #e7eef6;
+      --terracotta: #c8553d;
+      --terracotta-soft: #f9ebe7;
+      --sage: #3f6f58;
+      --sage-soft: #e8f2ec;
+      --gold: #b8841b;
+      --gold-soft: #fbf3df;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #15191f;
+        --surface: #1e242c;
+        --surface-soft: #272f3a;
+        --ink: #f1ede4;
+        --muted: #9aa7b8;
+        --line: #313b47;
+        --navy: #7ea8d8;
+        --navy-soft: #233041;
+        --terracotta: #e07b63;
+        --terracotta-soft: #3a2622;
+        --sage: #6fb092;
+        --sage-soft: #21322a;
+        --gold: #e0b34f;
+        --gold-soft: #362e1c;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .controls {
+        grid-template-columns: auto auto 1fr;
+        align-items: end;
+      }
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.15s, color 0.15s, transform 0.08s;
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .seg button:active { transform: scale(0.97); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    @media (min-width: 680px) {
+      .actions { justify-content: flex-end; }
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.08s, border-color 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn.primary {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #fff;
+    }
+
+    .btn.small {
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 10px;
+    }
+
+    .options-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--terracotta);
+      cursor: pointer;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin: 2px 0 0;
+    }
+
+    .bonus-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 132, 27, 0.28);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .bonus-banner strong { color: var(--gold); }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .chip.gold {
+      background: var(--surface);
+      border-color: rgba(184, 132, 27, 0.45);
+      color: var(--gold);
+    }
+
+    .chip.side-a {
+      background: var(--navy-soft);
+      border-color: transparent;
+      color: var(--navy);
+    }
+
+    .chip.side-b {
+      background: var(--terracotta-soft);
+      border-color: transparent;
+      color: var(--terracotta);
+    }
+
+    .chip.festival {
+      background: var(--sage-soft);
+      border-color: transparent;
+      color: var(--sage);
+    }
+
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .weeks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .week-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .week-card.current {
+      border-color: var(--sage);
+      background: var(--surface);
+    }
+
+    .week-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .week-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .week-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .fest-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .fest-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .fest-desc {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hidden-slot {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 16px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      width: 100%;
+    }
+
+    .hidden-slot:hover {
+      border-color: var(--sage);
+      color: var(--sage);
+    }
+
+    .bucket-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    @media (min-width: 720px) {
+      .bucket-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .region-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 10px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.15s;
+    }
+
+    .region-card:hover {
+      border-color: var(--navy);
+    }
+
+    .region-card:active {
+      transform: scale(0.98);
+    }
+
+    .region-card.is-bonus {
+      border-color: rgba(184, 132, 27, 0.55);
+      background: var(--gold-soft);
+    }
+
+    .region-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .region-code {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .region-name {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .side-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-top: 4px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .side-badge {
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .side-badge.A {
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .side-badge.B {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+
+    .bonus-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .notice {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="../" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:12px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;">← 게임 목록</a>
+    <header>
+      <div class="title-group">
+        <h1>Abroad 세팅 랜더마이저</h1>
+        <p>Bucket List · Scoring Bonus · 주차별 Festival을 규칙에 맞게 한 번에 뽑아 드려요</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="controls">
+        <div>
+          <span class="control-label">인원수 (Festival 타일: 인원수 − 1개)</span>
+          <div class="seg" id="playerCountSeg">
+            <button data-players="1">1인</button>
+            <button data-players="2">2인</button>
+            <button data-players="3" class="active">3인</button>
+            <button data-players="4">4인</button>
+            <button data-players="5">5인</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="control-label">게임 모드</span>
+          <div class="seg" id="modeSeg">
+            <button data-mode="full" class="active">일반 게임</button>
+            <button data-mode="first">첫 게임</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="copyBtn">📋 결과 복사</button>
+          <button class="btn primary" id="rerollAllBtn">🎲 전체 다시 뽑기</button>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="toggle">
+          <input type="checkbox" id="showEffects" checked />
+          B면 조건 · Festival 능력 요약 보기
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="revealAllWeeks" />
+          2~4주차 Festival 미리 모두 공개
+        </label>
+        <span id="metaTime"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-head">
+        <div>
+          <h2>🎪 Scoring Bonus &amp; Festival</h2>
+          <p class="sec-sub" id="festivalSub">보너스 토큰이 놓인 2개 지역은 박스로 돌려보내고, 나머지 8개 지역을 1~4주차에 2곳씩 배정합니다.</p>
+        </div>
+        <button class="btn small" id="rerollFestBtn">🔄 보너스·페스티벌만 다시</button>
+      </div>
+
+      <div class="bonus-banner" id="bonusBanner"></div>
+      <div id="festivalBody"></div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-head">
+        <div>
+          <h2>✅ Bucket List 타일 (10개 지역)</h2>
+          <p class="sec-sub">각 지역에 같은 면 2장을 5점 타일이 위로 오게 쌓으세요. 카드를 누르면 해당 지역만 A/B 뒤집기.</p>
+        </div>
+        <button class="btn small" id="rerollBucketBtn">🔄 버킷리스트만 다시</button>
+      </div>
+
+      <div class="bucket-grid" id="bucketGrid"></div>
+      <div class="summary-bar" id="bucketSummary"></div>
+    </section>
+
+    <footer>
+      Abroad (1 More Time Games) 공식 세팅 규칙 기반 · 상태는 이 기기 브라우저에 자동 저장됩니다.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">복사했어요!</div>
+
+  <script>
+    const REGIONS = [
+      {
+        code: "NOR",
+        name: "북유럽",
+        bucketB: "최소 7개 지역에 디스크 1개 이상",
+        festival: "쓰기·휴식·계획 전에 장소 카드 2장 뽑기"
+      },
+      {
+        code: "BRI",
+        name: "영국·아일랜드",
+        bucketB: "캘린더에 3·4일짜리 장소 4개 이상",
+        festival: "상단 목표 달성 엽서당 게임 끝 +2점"
+      },
+      {
+        code: "WES",
+        name: "서유럽·이베리아",
+        bucketB: "손에 장소 카드 12장 이상",
+        festival: "흥분과 현지인을 서로 대체 사용 가능"
+      },
+      {
+        code: "FBR",
+        name: "프랑스·베네룩스",
+        bucketB: "1일짜리 장소 6개 또는 2일짜리 6개",
+        festival: "매주 마지막 턴 끝, 내 말 지역의 디스크 1개를 팁으로"
+      },
+      {
+        code: "DAC",
+        name: "독일·오스트리아·스위스",
+        bucketB: "한 지역에 디스크 6개 이상",
+        festival: "요일 보너스를 하루 앞당기거나 미뤄 사용"
+      },
+      {
+        code: "CEN",
+        name: "중유럽",
+        bucketB: "수입 트랙 한 자원이 3칸 이상",
+        festival: "비행기 이동 비용 코인 2개로 감소"
+      },
+      {
+        code: "EAS",
+        name: "동유럽",
+        bucketB: "맵 위 인사이더 팁(하트) 5개 이상",
+        festival: "인접 1지역 기차 이동 무료 (2지역↑ 정상)"
+      },
+      {
+        code: "ITA",
+        name: "이탈리아 반도",
+        bucketB: "엽서(Postcard) 4장 이상",
+        festival: "턴당 1회 코인 2개로 장소·버킷리스트 아이콘 1개 대체"
+      },
+      {
+        code: "BLK",
+        name: "발칸",
+        bucketB: "서로 다른 수입 트랙 3개가 1칸 이상",
+        festival: "수입 올릴 때 원하는 자원 자유 선택"
+      },
+      {
+        code: "SOU",
+        name: "남동유럽·그리스·튀르키예",
+        bucketB: "흥분·에너지·현지인 각 2개 이상",
+        festival: "1단계 9장 드로우 / 6단계 9장 초과 버림"
+      }
+    ];
+
+    const STORAGE_KEY = "abroad_setup_randomizer_v1";
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickBucketSides(mode) {
+      const sides = {};
+      if (mode === "first") {
+        const pool = shuffle(["A","A","A","A","A","B","B","B","B","B"]);
+        REGIONS.forEach((r, idx) => { sides[r.code] = pool[idx]; });
+      } else {
+        REGIONS.forEach((r) => { sides[r.code] = Math.random() < 0.5 ? "A" : "B"; });
+      }
+      return sides;
+    }
+
+    function pickBonusAndFestivals() {
+      const order = shuffle(REGIONS.map(r => r.code));
+      const bonus = order.slice(0, 2);
+      const festPool = shuffle(order.slice(2));
+      const weeks = [
+        festPool.slice(0, 2),
+        festPool.slice(2, 4),
+        festPool.slice(4, 6),
+        festPool.slice(6, 8)
+      ];
+      return { bonus, weeks };
+    }
+
+    function createFreshState(players = 3, mode = "full") {
+      const { bonus, weeks } = pickBonusAndFestivals();
+      return {
+        players,
+        mode,
+        showEffects: true,
+        revealAllWeeks: false,
+        revealedWeeks: 1,
+        bucketSides: pickBucketSides(mode),
+        bonus,
+        weeks,
+        updatedAt: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createFreshState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.bucketSides || !parsed.bonus || !parsed.weeks) return createFreshState();
+        return parsed;
+      } catch {
+        return createFreshState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let state = loadState();
+
+    function getRegion(code) {
+      return REGIONS.find(r => r.code === code);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function render() {
+      // Controls
+      document.querySelectorAll("#playerCountSeg button").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.players) === state.players);
+      });
+      document.querySelectorAll("#modeSeg button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+      document.getElementById("showEffects").checked = state.showEffects;
+      document.getElementById("revealAllWeeks").checked = state.revealAllWeeks;
+      document.getElementById("metaTime").textContent = `최근 생성: ${state.updatedAt}`;
+
+      // Bonus banner
+      const bonusBanner = document.getElementById("bonusBanner");
+      const bonusChips = state.bonus.map(code => {
+        const r = getRegion(code);
+        return `<span class="chip gold">★ ${r.code} · ${r.name}</span>`;
+      }).join("");
+      bonusBanner.innerHTML = `<strong>Scoring Bonus 2곳</strong> ${bonusChips} <span style="color:var(--muted);font-size:0.82rem;">(Festival 제외)</span>`;
+
+      // Festivals
+      const festSub = document.getElementById("festivalSub");
+      const festBody = document.getElementById("festivalBody");
+      const tileCount = Math.max(1, state.players - 1);
+
+      if (state.mode === "first") {
+        festSub.textContent = "첫 게임 규칙: 모든 Festival 타일은 박스에 넣어 두고 생략합니다.";
+        festBody.innerHTML = `<div class="notice">첫 게임 모드에서는 Festival을 사용하지 않아요. 위 <strong>Scoring Bonus 토큰 2곳</strong>만 보드에 놓으면 됩니다!</div>`;
+      } else {
+        if (state.players === 1) {
+          festSub.textContent = "솔로 모드 참고: 공식 규칙은 별도 솔로 시트를 따르며, Festival은 필요 시 지역당 1장으로 참고할 수 있어요.";
+        } else {
+          festSub.textContent = `${state.players}인 게임: 보너스 2곳을 제외한 8개 지역에서 지역당 Festival 타일 ${tileCount}개씩 준비 (1장 맵 비용 면, 나머지 옆에 능력 면).`;
+        }
+
+        const maxShown = state.revealAllWeeks ? 4 : state.revealedWeeks;
+        festBody.innerHTML = `<div class="weeks-grid">` + state.weeks.map((codes, idx) => {
+          const weekNum = idx + 1;
+          const isOpen = weekNum <= maxShown;
+          const isCurrent = weekNum === state.revealedWeeks && !state.revealAllWeeks;
+          const inner = isOpen
+            ? codes.map(code => {
+                const r = getRegion(code);
+                return `
+                  <div class="fest-item">
+                    <div class="fest-head">
+                      <span>${r.code} · ${r.name}</span>
+                      <span class="chip festival">${tileCount}장</span>
+                    </div>
+                    ${state.showEffects ? `<div class="fest-desc">${r.festival}</div>` : ""}
+                  </div>
+                `;
+              }).join("")
+            : `<button class="hidden-slot" data-reveal-week="${weekNum}">탭해서 ${weekNum}주차 Festival 공개</button>`;
+
+          return `
+            <div class="week-card ${isCurrent ? "current" : ""}">
+              <div class="week-top">
+                <span class="week-title">${weekNum}주차</span>
+                <span class="week-meta">${weekNum === 1 ? "초기 세팅" : "주말 정산 후 교체"}</span>
+              </div>
+              ${inner}
+            </div>
+          `;
+        }).join("") + `</div>`;
+
+        festBody.querySelectorAll("[data-reveal-week]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.revealedWeeks = Math.max(state.revealedWeeks, Number(btn.dataset.revealWeek));
+            saveState();
+            render();
+          });
+        });
+      }
+
+      // Bucket Lists
+      const bucketGrid = document.getElementById("bucketGrid");
+      let countA = 0, countB = 0;
+      bucketGrid.innerHTML = REGIONS.map(r => {
+        const side = state.bucketSides[r.code];
+        if (side === "A") countA++; else countB++;
+        const isBonus = state.bonus.includes(r.code);
+        const note = state.showEffects
+          ? (side === "B" ? r.bucketB : "캘린더의 지정 아이콘 조건")
+          : "";
+        return `
+          <div class="region-card ${isBonus ? "is-bonus" : ""}" data-flip="${r.code}" title="누르면 A/B 뒤집기">
+            <div class="region-top">
+              <span class="region-code">${r.code}</span>
+              <span class="side-badge ${side}">${side}면</span>
+            </div>
+            <div class="region-name">${r.name}</div>
+            ${isBonus ? `<div class="bonus-tag">★ Scoring Bonus</div>` : ""}
+            ${note ? `<div class="side-note">${note}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      bucketGrid.querySelectorAll("[data-flip]").forEach(card => {
+        card.addEventListener("click", () => {
+          const code = card.dataset.flip;
+          state.bucketSides[code] = state.bucketSides[code] === "A" ? "B" : "A";
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById("bucketSummary").innerHTML = `
+        <span class="chip side-a">A면 ${countA}개</span>
+        <span class="chip side-b">B면 ${countB}개</span>
+        <span>${state.mode === "first" ? "첫 게임: A 5개 / B 5개 배분" : "일반 게임: 지역별 A/B 완전 랜덤"}</span>
+      `;
+    }
+
+    function buildCopyText() {
+      const lines = [];
+      lines.push(`[Abroad 세팅 · ${state.players}인 / ${state.mode === "first" ? "첫 게임" : "일반 게임"}]`);
+      lines.push(`★ Scoring Bonus: ${state.bonus.join(", ")} (Festival 제외)`);
+      if (state.mode !== "first") {
+        const tileCount = Math.max(1, state.players - 1);
+        lines.push(`🎪 Festival (지역당 ${tileCount}장):`);
+        const maxShown = state.revealAllWeeks ? 4 : state.revealedWeeks;
+        state.weeks.forEach((codes, i) => {
+          const w = i + 1;
+          lines.push(`  - ${w}주차: ${w <= maxShown ? codes.join(", ") : "(비공개)"}`);
+        });
+      }
+      const listA = REGIONS.filter(r => state.bucketSides[r.code] === "A").map(r => r.code);
+      const listB = REGIONS.filter(r => state.bucketSides[r.code] === "B").map(r => r.code);
+      lines.push(`✅ Bucket List`);
+      lines.push(`  - A면(${listA.length}): ${listA.join(", ") || "-"}`);
+      lines.push(`  - B면(${listB.length}): ${listB.join(", ") || "-"}`);
+      return lines.join("\n");
+    }
+
+    // Event listeners
+    document.querySelectorAll("#playerCountSeg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.players = Number(btn.dataset.players);
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll("#modeSeg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.mode;
+        if (nextMode !== state.mode) {
+          state.mode = nextMode;
+          state.bucketSides = pickBucketSides(nextMode);
+          state.updatedAt = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+          saveState();
+          render();
+        }
+      });
+    });
+
+    document.getElementById("showEffects").addEventListener("change", (e) => {
+      state.showEffects = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById("revealAllWeeks").addEventListener("change", (e) => {
+      state.revealAllWeeks = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById("rerollAllBtn").addEventListener("click", () => {
+      const { bonus, weeks } = pickBonusAndFestivals();
+      state.bonus = bonus;
+      state.weeks = weeks;
+      state.bucketSides = pickBucketSides(state.mode);
+      state.revealedWeeks = 1;
+      state.updatedAt = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      saveState();
+      render();
+      showToast("전체 세팅을 새로 뽑았어요!");
+    });
+
+    document.getElementById("rerollFestBtn").addEventListener("click", () => {
+      const { bonus, weeks } = pickBonusAndFestivals();
+      state.bonus = bonus;
+      state.weeks = weeks;
+      state.revealedWeeks = 1;
+      state.updatedAt = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      saveState();
+      render();
+      showToast("보너스와 페스티벌을 새로 뽑았어요!");
+    });
+
+    document.getElementById("rerollBucketBtn").addEventListener("click", () => {
+      state.bucketSides = pickBucketSides(state.mode);
+      state.updatedAt = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+      saveState();
+      render();
+      showToast("버킷리스트를 새로 뽑았어요!");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = buildCopyText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("세팅 결과를 복사했어요!");
+      } catch {
+        showToast("복사에 실패했어요. 브라우저 권한을 확인해 주세요.");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

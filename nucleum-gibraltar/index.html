@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nucleum: Gibraltar 세팅 랜더마이저</title>
+  <style>
+    :root {
+      --bg: #f6f2e9;
+      --surface: #ffffff;
+      --surface-soft: #efe9dc;
+      --ink: #1f2a37;
+      --muted: #5d6978;
+      --line: #ded5c3;
+      --navy: #1d3557;
+      --navy-soft: #e7eef6;
+      --terracotta: #c8553d;
+      --terracotta-soft: #f9ebe7;
+      --sage: #3f6f58;
+      --sage-soft: #e8f2ec;
+      --gold: #a97614;
+      --gold-soft: #fbf3df;
+      --purple: #6b4e90;
+      --purple-soft: #f0eaf7;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14181e;
+        --surface: #1d232b;
+        --surface-soft: #262e38;
+        --ink: #f1ede4;
+        --muted: #9aa7b8;
+        --line: #313b47;
+        --navy: #83aee0;
+        --navy-soft: #223042;
+        --terracotta: #e3826b;
+        --terracotta-soft: #3b2621;
+        --sage: #73b697;
+        --sage-soft: #20322a;
+        --gold: #e3b754;
+        --gold-soft: #372f1c;
+        --purple: #b79ce0;
+        --purple-soft: #2d253a;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      padding: 16px 14px calc(44px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .back-link:hover { color: var(--ink); border-color: var(--navy); }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-top: 14px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 72px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-toggle.active {
+      background: var(--navy-soft);
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn.primary { color: #0f1620; }
+    }
+
+    .btn.small {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat .k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat .v {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .stat .s {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .slot {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill.navy { background: var(--navy-soft); color: var(--navy); }
+    .pill.terra { background: var(--terracotta-soft); color: var(--terracotta); }
+    .pill.sage { background: var(--sage-soft); color: var(--sage); }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+
+    .mc-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .mc-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .mc-desc {
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .en-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .arrow-down {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ms-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ms-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sage);
+    }
+
+    .ms-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .ms-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .stack-col {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stack-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stack-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 12px;
+    }
+
+    .stack-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .stack-vp {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .stack-effect {
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .stack-score {
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+
+    .check-item.done {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+
+    .check-item input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sage);
+      flex-shrink: 0;
+    }
+
+    .check-body {
+      font-size: 13.5px;
+    }
+
+    .check-body strong {
+      color: var(--navy);
+      margin-right: 4px;
+    }
+
+    .note-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--gold-soft);
+      color: var(--ink);
+      font-size: 12.5px;
+      border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    }
+
+    .first-player-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--purple-soft);
+      border: 1px solid color-mix(in srgb, var(--purple) 30%, transparent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    .fp-result {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--sage);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #1f2a37;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="../">← 게임 목록</a>
+      <button class="btn small" id="toggleEnBtn" type="button">영문 원문 함께 보기: OFF</button>
+    </div>
+
+    <header>
+      <h1>⚓ Nucleum: Gibraltar 세팅 랜더마이저</h1>
+      <p>공식 룰북 기준 세팅 수량 자동 계산 + 군사 계약·기술 매칭 + 마일스톤 추첨 + 특수 도시 건물 셔플 순서 + 체크리스트</p>
+    </header>
+
+    <section class="panel controls" aria-label="게임 옵션">
+      <div class="control-row">
+        <span class="control-label">인원수</span>
+        <div class="seg" id="playerSeg" role="group" aria-label="인원수 선택">
+          <button type="button" data-p="1">1인 (솔로)</button>
+          <button type="button" data-p="2">2인</button>
+          <button type="button" data-p="3">3인</button>
+          <button type="button" data-p="4">4인</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">확장 옵션</span>
+        <button type="button" class="chip-toggle" id="optAustralia">🦘 호주 확장(Australia) 포함</button>
+        <button type="button" class="chip-toggle" id="optCourt">🏛️ 진보의 궁정(Court of Progress) 포함</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="rerollAllBtn">🎲 전체 다시 섞기</button>
+        <button type="button" class="btn" id="pickFirstBtn">👑 선 플레이어 뽑기</button>
+        <button type="button" class="btn" id="copyBtn">📋 결과 복사</button>
+        <button type="button" class="btn" id="resetChecksBtn">↺ 체크 초기화</button>
+      </div>
+
+      <div class="first-player-box" id="fpBox">
+        <span class="fp-result" id="fpResult">선 플레이어: 아직 뽑지 않았어요</span>
+        <span style="font-size:12px;color:var(--muted);" id="fpOrderHint">버튼을 눌러 플레이어 순서를 정하세요</span>
+      </div>
+    </section>
+
+    <section class="stats" id="statsGrid" aria-label="자동 계산된 세팅 수량"></section>
+
+    <section class="panel" id="militarySection">
+      <div class="section-head">
+        <div>
+          <h2>🎯 군사 계약 3장 &amp; 군사 기술 3장 (Step 14–15)</h2>
+          <div class="section-sub">MC1~MC8 중 3장을 뽑아 Lv.I(우라늄 0) / Lv.II(우라늄 1) / Lv.III(우라늄 2) 기술과 짝지었어요.</div>
+        </div>
+        <button type="button" class="btn small" id="rerollMilBtn">↻ 군사만 다시</button>
+      </div>
+      <div class="grid-3" id="militaryGrid"></div>
+    </section>
+
+    <section class="panel" id="milestoneSection">
+      <div class="section-head">
+        <div>
+          <h2>🏁 마일스톤 4장 (Step 8)</h2>
+          <div class="section-sub" id="msSubText"></div>
+        </div>
+        <button type="button" class="btn small" id="rerollMsBtn">↻ 마일스톤만 다시</button>
+      </div>
+      <div class="grid-4" id="milestoneGrid"></div>
+    </section>
+
+    <section class="panel" id="subSection">
+      <div class="section-head">
+        <div>
+          <h2>🏗️ 특수 도시 건물 셔플 순서 (Step 3)</h2>
+          <div class="section-sub">각 레벨 4장을 개별 셔플한 더미 순서예요. 맨 위 카드부터 순서대로 쌓으면 바로 세팅 끝!</div>
+        </div>
+        <button type="button" class="btn small" id="rerollSubBtn">↻ 건물 더미만 다시</button>
+      </div>
+      <div class="grid-4" id="subGrid"></div>
+      <div class="note-box">
+        ※ 룰북 텍스트에 특수 도시 건물 개별 타일의 아이콘(주거/공장/연구소/정부/복합)이 이미지로만 표시되어 있어, 여기서는 <strong>레벨 + 획득 효과 + 점수 효과</strong> 기준으로 정리해 두었어요.
+      </div>
+    </section>
+
+    <section class="panel" id="checklistSection">
+      <div class="section-head">
+        <div>
+          <h2>✅ 단계별 셋업 체크리스트 (Step 1–16)</h2>
+          <div class="section-sub" id="checkCountText">0 / 0 완료</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="checklist" id="checklistContainer"></div>
+      <div class="note-box">
+        ℹ️ <strong>셋업 카드 13장(Step 12–13)</strong>의 개별 도시 조합과 중립 선박 위치 그림은 공식 룰북 텍스트에 수록되어 있지 않아 실물 셋업 카드 더미를 섞어 뽑도록 안내합니다. (지브롤터 전용 신규 셋업 카드 13장을 사용하세요.)
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'nucleum_gibraltar_setup_v1';
+
+    const MILITARY_CONTRACTS = [
+      { id: 'MC1', ko: '사라고사(Zaragoza)와 지브롤터가 같은 네트워크에 연결', en: 'Have Zaragoza and Gibraltar in the same network.' },
+      { id: 'MC2', ko: '포르투(Porto)와 지브롤터가 같은 네트워크에 연결', en: 'Have Porto and Gibraltar in the same network.' },
+      { id: 'MC3', ko: '주거 건물(Residency) 3개와 지브롤터가 같은 네트워크에 연결', en: 'Have 3 Residencies and Gibraltar in the same network.' },
+      { id: 'MC4', ko: '전력 공급된 공장(Factory) 2개와 지브롤터가 같은 네트워크에 연결', en: 'Have 2 energized Factories and Gibraltar in the same network.' },
+      { id: 'MC5', ko: '전력 공급된 연구소(Laboratory) 1개와 지브롤터가 같은 네트워크에 연결', en: 'Have 1 energized Laboratory and Gibraltar in the same network.' },
+      { id: 'MC6', ko: '특수 도시 건물 2개와 지브롤터가 같은 네트워크에 연결', en: 'Have 2 Special Urban Buildings and Gibraltar in the same network.' },
+      { id: 'MC7', ko: '터빈(Turbine) 2개와 지브롤터가 같은 네트워크에 연결', en: 'Have 2 Turbines and Gibraltar in the same network.' },
+      { id: 'MC8', ko: '선박(Boat) 3척과 지브롤터가 같은 네트워크에 연결', en: 'Have 3 Boats and Gibraltar in the same network.' }
+    ];
+
+    const MILITARY_TECHS = {
+      1: [
+        { id: 'T1A', ko: '배치한 선박마다 아무 수입 트랙 1칸 전진. 이후 선박을 놓을 때마다 발동.', en: 'For each Boat you have placed, advance any Income marker by 1 step. Repeat whenever you place a Boat.' },
+        { id: 'T1B', ko: '배치한 선박마다 1탈러 + 업적 토큰 1개. 이후 선박을 놓을 때마다 발동.', en: 'For each Boat you have placed, gain 1 Thaler and 1 Achievement token. Repeat whenever you place a Boat.' },
+        { id: 'T1C', ko: '전력 공급 시 석탄 총 구매 비용 2탈러 추가 할인. 모든 발전소가 누클레움을 1개 더 가진 것으로 취급(우라늄 1개 추가 처리 가능).', en: 'Additional 2 Thaler discount on total Coal cost when Energizing. Every Power Plant acts as if it had 1 more Nucleum.' }
+      ],
+      2: [
+        { id: 'T2A', ko: '재충전(Recharge) 마지막 단계에 우라늄 2개 획득 또는 Lv.2 기술 1개 해금.', en: 'When you Recharge, as a last step, gain 2 Uranium or unlock a level 2 Technology.' },
+        { id: 'T2B', ko: '배치한 특수 도시 건물마다 오퍼에서 무료로 액션 타일 1장 획득(매번 보충). 이후 건설할 때마다 발동.', en: 'For each Special Urban Building placed, gain 1 free Action tile from the offer (refresh after each). Repeat whenever you build one.' },
+        { id: 'T2C', ko: '전력 공급(Energize) 액션 시 전력 +2 추가 생산.', en: 'When you take an Energize action, produce 2 additional electricity.' }
+      ],
+      3: [
+        { id: 'T3A', ko: '게임 종료 시 모든 마일스톤 배수 +1, 또는 13번째 칸 이상에 있는 마일스톤 마커 배수 +2.', en: 'Endgame: all Milestone multipliers +1, or +2 for Milestone markers on or above the 13th step.' },
+        { id: 'T3B', ko: '게임 종료 시 건설한 특수 도시 건물 1개당 4점.', en: 'Endgame: score 4 VP for every Special Urban Building you have built.' },
+        { id: 'T3C', ko: '게임 종료 시 마지막 3칸 중 하나에 도달한 수입 트랙 1개당 5점.', en: 'Endgame: score 5 VP for every Income track that reached any of the last 3 steps.' }
+      ]
+    };
+
+    const BASE_MILESTONES = [
+      { id: 'BM1', name: '도시 건물 (2개당)', desc: '맵의 도시 건물(전력 공급 여부 무관) 2개마다 점수', src: '기본', en: 'Every 2nd Urban Building tile' },
+      { id: 'BM2', name: '주거 건물', desc: '맵의 주거 건물(Residency)마다 점수', src: '기본', en: 'Every Residential Urban Building' },
+      { id: 'BM3', name: '공장 건물', desc: '맵의 공장(Factory)마다 점수', src: '기본', en: 'Every Factory Urban Building' },
+      { id: 'BM4', name: '연구소 건물', desc: '맵의 연구소(Laboratory)마다 점수', src: '기본', en: 'Every Laboratory Urban Building' },
+      { id: 'BM5', name: '광산', desc: '맵의 광산(Mine)마다 점수', src: '기본', en: 'Every Mine on the map' },
+      { id: 'BM6', name: '터빈', desc: '맵의 터빈(Turbine)마다 점수', src: '기본', en: 'Every Turbine on the map' },
+      { id: 'BM7', name: '철도 (2개당)', desc: '배치한 철도 타일 2개마다 점수', src: '기본', en: 'Every 2nd Railway tile placed' },
+      { id: 'BM8', name: '전력 공급된 도시', desc: '전력 공급된 도시 건물이 있는 도시(프라하 포함)마다 점수', src: '기본', en: 'Every city with an energized Urban Building' }
+    ];
+
+    const GIB_MILESTONE = {
+      id: 'GM1', name: '특수 도시 건물', desc: '맵에 있는 특수 도시 건물마다 점수', src: '지브롤터', en: 'Every Special Urban Building on the map'
+    };
+
+    const AUS_MILESTONE = {
+      id: 'AM1', name: '해운(Shipping)', desc: '호주 확장 해운 마일스톤 (선택 포함)', src: '호주', en: 'Shipping Milestone tile (optional)'
+    };
+
+    const SPECIAL_URBAN_BUILDINGS = {
+      1: [
+        { id: 'L1-1', effect: '일꾼 1명 할인받아 산업화(Industrialize) 수행', vp: '종료 2점', en: 'Industrialize with 1 Worker discount. Scoring: 2 VP.' },
+        { id: 'L1-2', effect: '4탈러 획득', vp: '종료 4점', en: 'Gain 4 Thaler. Scoring: 4 VP.' },
+        { id: 'L1-3', effect: '탈러 지불 없이 개발(Develop) 수행', vp: '종료 4점', en: 'Develop without paying Thaler. Scoring: 4 VP.' },
+        { id: 'L1-4', effect: '업적 토큰 4개 추가 획득', vp: '종료 2점', en: 'Gain 4 additional Achievement tokens. Scoring: 2 VP.' }
+      ],
+      2: [
+        { id: 'L2-1', effect: '일꾼 4명 획득', vp: '종료 3점', en: 'Gain 4 Workers. Scoring: 3 VP.' },
+        { id: 'L2-2', effect: '탈러 수입 +1칸. 이후 전력 공급 시 무료 석탄 1개 상시 사용(연결 필요). 전력 공급 시 석탄 광산 취급.', vp: '종료 4점', en: 'Thaler income +1. 1 free Coal during Energize (counts as Coal Mine). Scoring: 4 VP.' },
+        { id: 'L2-3', effect: '따로 빼 둔 특수 액션 타일 2장 획득', vp: '종료 4점', en: 'Get the 2 Special Action tiles. Scoring: 4 VP.' },
+        { id: 'L2-4', effect: '아무 수입 트랙 2칸 전진(분할 가능)', vp: '같은 네트워크 특수 건물당 1점', en: 'Any income +2 (split allowed). Scoring: 1 VP per Special Urban Building in same network.' }
+      ],
+      3: [
+        { id: 'L3-1', effect: 'Lv.2 기술 1개 해금 + 계약 보상 칸 1곳 보상 1회 획득', vp: '종료 5점', en: 'Unlock Lv.2 Tech + choose any Contract reward space once. Scoring: 5 VP.' },
+        { id: 'L3-2', effect: '아무 수입 트랙 2칸 전진 + 우라늄 광산 건설 취급(최대 3개 보관)', vp: '종료 4점', en: 'Any income +2 + counts as Uranium Mine (holds up to 3 Uranium). Scoring: 4 VP.' },
+        { id: 'L3-3', effect: 'Lv.2 기술 2개 해금', vp: '종료 5점', en: 'Unlock 2 Lv.2 Technologies. Scoring: 5 VP.' },
+        { id: 'L3-4', effect: '아무 수입 트랙 2칸 전진(분할 가능)', vp: 'Lv.3·4 건물당 2점', en: 'Any income +2 (split allowed). Scoring: 2 VP per Lv.3 or Lv.4 building built.' }
+      ],
+      4: [
+        { id: 'L4-1', effect: '탈러 수입 +4칸 + 즉시 추가 턴(철도 배치 불가, 추가 계약 달성 가능)', vp: '종료 9점', en: 'Thaler income +4 + extra turn (not as Railway). Scoring: 9 VP.' },
+        { id: 'L4-2', effect: '일꾼 수입 +3칸 + 계약 보상 칸 1곳 보상 3회 획득', vp: '종료 9점', en: 'Worker income +3 + any Contract reward space 3 times. Scoring: 9 VP.' },
+        { id: 'L4-3', effect: '승점(VP) 수입 +4칸', vp: '같은 네트워크 전력 공급 건물당 1점', en: 'VP income +4. Scoring: 1 VP per energized building in same network.' },
+        { id: 'L4-4', effect: '아무 수입 트랙 3칸 전진(분할 가능)', vp: '같은 네트워크 정부 건물당 4점', en: 'Any income +3 (split allowed). Scoring: 4 VP per Government Building in same network.' }
+      ]
+    };
+
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const defaultState = () => ({
+      players: 4,
+      australia: false,
+      court: false,
+      showEn: false,
+      firstPlayer: null,
+      military: null,
+      milestones: null,
+      subStacks: null,
+      checks: {}
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function rollMilitary() {
+      const cs = shuffle(MILITARY_CONTRACTS).slice(0, 3);
+      return [1, 2, 3].map((lvl, idx) => ({
+        level: lvl,
+        uraniumCost: lvl - 1,
+        contract: cs[idx],
+        tech: shuffle(MILITARY_TECHS[lvl])[0]
+      }));
+    }
+
+    function rollMilestones() {
+      const pool = BASE_MILESTONES.slice();
+      pool.push(GIB_MILESTONE);
+      if (state.australia) pool.push(AUS_MILESTONE);
+      return shuffle(pool).slice(0, 4);
+    }
+
+    function rollSubStacks() {
+      return {
+        1: shuffle(SPECIAL_URBAN_BUILDINGS[1]),
+        2: shuffle(SPECIAL_URBAN_BUILDINGS[2]),
+        3: shuffle(SPECIAL_URBAN_BUILDINGS[3]),
+        4: shuffle(SPECIAL_URBAN_BUILDINGS[4])
+      };
+    }
+
+    function ensureRolled() {
+      if (!state.military) state.military = rollMilitary();
+      if (!state.milestones) state.milestones = rollMilestones();
+      if (!state.subStacks) state.subStacks = rollSubStacks();
+      saveState();
+    }
+
+    function getCounts(p) {
+      if (p === 1) return { actionAdd: 10, silver: 6, gold: 10, neutralBoats: 3, endConditions: 2, rubbleNote: '1~3인: 잔해(Rubble) 배치' };
+      if (p === 2) return { actionAdd: 10, silver: 6, gold: 10, neutralBoats: 3, endConditions: 2, rubbleNote: '1~3인: 잔해(Rubble) 배치' };
+      if (p === 3) return { actionAdd: 15, silver: 9, gold: 12, neutralBoats: 2, endConditions: 3, rubbleNote: '3인: 터빈/도시/광산 잔해 배치' };
+      return { actionAdd: 25, silver: 12, gold: 16, neutralBoats: 2, endConditions: 3, rubbleNote: '4인: 잔해 미배치' };
+    }
+
+    function getChecklistItems() {
+      const c = getCounts(state.players);
+      const vpFlag = state.court ? 95 : 75;
+      const ausAction = state.australia ? ' + 호주 5장' : '';
+      const ausContract = state.australia ? ' (선택: 호주 C06b·C26b·C52·C56 추가 가능)' : '';
+      const msPoolCount = state.australia ? 10 : 9;
+      const sideLabel = state.players <= 2 ? '1~2인 면' : '3~4인 면';
+
+      return [
+        { id: 's1', step: 'Step 1', text: `지브롤터 메인 보드를 ${sideLabel}이 위로 오게 놓고, 보조 보드를 옆에 둡니다.` },
+        { id: 's2', step: 'Step 2', text: '튀르키예(Türkiye) 석탄 수입 구역에 석탄 수입 마차 타일을 아이콘 면이 위로 오게 놓습니다.' },
+        { id: 's3', step: 'Step 3', text: '특수 도시 건물(Urbanize Offer) 보조 보드를 두고, 위에서 섞은 레벨별 4장 더미 순서대로 쌓습니다.' },
+        { id: 's4', step: 'Step 4', text: '특수 도시 건물 아이콘이 있는 신규 액션 타일 2장(1장은 체이닝)을 보조 보드 옆에 따로 둡니다.' },
+        { id: 's5', step: 'Step 5', text: `기본 액션 타일 20장을 분리하고, 나머지 30장 + 지브롤터 4장${ausAction}을 섞어 ${c.actionAdd}장을 뽑아 기본 20장과 합쳐 3더미로 나눕니다. 시장에 5장 공개.` },
+        { id: 's6', step: 'Step 6', text: '종료 조건 오버레이를 보조 보드 해당 구역에 올립니다.' },
+        { id: 's7', step: 'Step 7', text: '마일스톤 오버레이를 2번째 누클레움 칸 위에 누클레움 토큰 대신 올립니다.' },
+        { id: 's8', step: 'Step 8', text: `마일스톤 총 ${msPoolCount}장 중 위에서 뽑은 4장을 트랙에 배치합니다.` },
+        { id: 's9', step: 'Step 9', text: `기본 계약 C06·C13·C24·C26 제거 → 지브롤터 6장(실버 2·골드 2·퍼플 2) 추가${ausContract}. 실버 ${c.silver}장 / 골드 ${c.gold}장 / 퍼플 각 1장씩 세팅(시장에 실버·골드 각 2장 공개).` },
+        { id: 's10', step: 'Step 10', text: `점수 트랙 ${vpFlag}칸 아래에 VP 깃발 토큰을 둡니다.` },
+        { id: 's11', step: 'Step 11', text: '멜리야(Melilla)에 석탄 발전소 스탠디, 검은 X 아이콘 도시 3곳에 발전소 스탠디를 세웁니다(1개 미사용).' },
+        { id: 's12', step: 'Step 12', text: `지브롤터 신규 셋업 카드 13장으로 시작 누클레움·중립 도시 건물·잔해를 배치합니다. 특수 도시 칸 아이콘이 있는 도시는 잔해를 특수 칸 위에 둡니다. (${c.rubbleNote})` },
+        { id: 's13', step: 'Step 13', text: `첫 공개 셋업 카드의 해운 노선에 중립 선박(Neutral Boats) ${c.neutralBoats}척을 놓습니다.` },
+        { id: 's14', step: 'Step 14–15', text: '위에서 매칭된 군사 계약 3장과 군사 기술 3장(Lv.I·II·III)을 지브롤터 구역에 나란히 배치합니다.' },
+        { id: 's16', step: 'Step 16', text: '각 플레이어에게 특수 해운 타일 1장(시작 타일 +1), 자기 색 선박 4척, 도시화 마커 4개, 요약표를 나눠 줍니다.' }
+      ];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function render() {
+      // Player buttons
+      document.querySelectorAll('#playerSeg button').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.p) === state.players);
+      });
+
+      document.getElementById('optAustralia').classList.toggle('active', state.australia);
+      document.getElementById('optCourt').classList.toggle('active', state.court);
+      document.getElementById('toggleEnBtn').textContent = `영문 원문 함께 보기: ${state.showEn ? 'ON' : 'OFF'}`;
+
+      // First player
+      const fpRes = document.getElementById('fpResult');
+      const fpHint = document.getElementById('fpOrderHint');
+      if (state.firstPlayer) {
+        fpRes.textContent = `👑 선 플레이어: P${state.firstPlayer.order[0]}번`;
+        fpHint.textContent = `순서: ${state.firstPlayer.order.map((n) => `P${n}`).join(' → ')}`;
+      } else {
+        fpRes.textContent = '선 플레이어: 아직 뽑지 않았어요';
+        fpHint.textContent = '버튼을 눌러 플레이어 순서를 정하세요';
+      }
+
+      // Stats
+      const c = getCounts(state.players);
+      const vpFlag = state.court ? '95칸' : '75칸';
+      const actionTotal = 20 + c.actionAdd;
+      const statsHtml = [
+        { k: 'VP 깃발 위치', v: vpFlag, s: state.court ? '진보의 궁정 포함' : '기본/지브롤터' },
+        { k: '액션 타일', v: `${actionTotal}장`, s: `기본 20 + 랜덤 ${c.actionAdd}` },
+        { k: '실버 / 골드 계약', v: `${c.silver} / ${c.gold}`, s: '퍼플은 3종 각 1장' },
+        { k: '중립 선박', v: `${c.neutralBoats}척`, s: '첫 셋업 카드 노선' },
+        { k: '게임 종료 조건', v: `${c.endConditions}개`, s: state.players >= 3 ? '지브롤터 3~4인 규칙' : '2인/솔로 동일' }
+      ].map((st) => `
+        <div class="stat">
+          <div class="k">${st.k}</div>
+          <div class="v">${st.v}</div>
+          <div class="s">${st.s}</div>
+        </div>
+      `).join('');
+      document.getElementById('statsGrid').innerHTML = statsHtml;
+
+      // Military
+      document.getElementById('militaryGrid').innerHTML = state.military.map((slot, i) => `
+        <div class="slot">
+          <div class="slot-head">
+            <span class="pill navy">슬롯 ${i + 1} · Lv.${'I'.repeat(slot.level)}</span>
+            <span class="pill ${slot.uraniumCost === 0 ? 'sage' : slot.uraniumCost === 1 ? 'gold' : 'terra'}">우라늄 비용 ${slot.uraniumCost}</span>
+          </div>
+          <div class="mc-box">
+            <div class="mc-title">${slot.contract.id} · 군사 계약</div>
+            <div class="mc-desc">${slot.contract.ko}</div>
+            ${state.showEn ? `<div class="en-note">${slot.contract.en}</div>` : ''}
+          </div>
+          <div class="arrow-down">▼ 보상 기술</div>
+          <div class="mc-box">
+            <div class="mc-title">${slot.tech.id} · 군사 기술 (Lv.${slot.level})</div>
+            <div class="mc-desc">${slot.tech.ko}</div>
+            ${state.showEn ? `<div class="en-note">${slot.tech.en}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Milestones
+      const msPoolLabel = state.australia ? '기본 8 + 지브롤터 1 + 호주 1 (총 10장 중 4장)' : '기본 8 + 지브롤터 1 (총 9장 중 4장)';
+      document.getElementById('msSubText').textContent = msPoolLabel;
+      document.getElementById('milestoneGrid').innerHTML = state.milestones.map((m, idx) => `
+        <div class="ms-card">
+          <div class="slot-head">
+            <span class="ms-num">트랙 ${idx + 1}번</span>
+            <span class="pill ${m.src === '지브롤터' ? 'terra' : m.src === '호주' ? 'gold' : 'sage'}">${m.src}</span>
+          </div>
+          <div class="ms-title">${m.name}</div>
+          <div class="ms-desc">${m.desc}</div>
+          ${state.showEn ? `<div class="en-note">${m.en}</div>` : ''}
+        </div>
+      `).join('');
+
+      // Special Urban Buildings
+      document.getElementById('subGrid').innerHTML = [1, 2, 3, 4].map((lvl) => `
+        <div class="stack-col">
+          <div class="stack-title">
+            <span>Lv.${'I'.repeat(lvl)} 더미</span>
+            <span style="font-size:11px;color:var(--muted);">위 → 아래</span>
+          </div>
+          ${state.subStacks[lvl].map((b, idx) => `
+            <div class="stack-item">
+              <div class="stack-item-head">
+                <span>${idx + 1}. ${b.id}</span>
+                <span class="stack-vp">${b.vp}</span>
+              </div>
+              <div class="stack-effect">${b.effect}</div>
+              ${state.showEn ? `<div class="en-note">${b.en}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      // Checklist
+      const items = getChecklistItems();
+      const doneCount = items.filter((it) => state.checks[it.id]).length;
+      document.getElementById('checkCountText').textContent = `${doneCount} / ${items.length} 완료`;
+      document.getElementById('progressFill').style.width = `${Math.round((doneCount / items.length) * 100)}%`;
+
+      document.getElementById('checklistContainer').innerHTML = items.map((it) => {
+        const checked = !!state.checks[it.id];
+        return `
+          <label class="check-item ${checked ? 'done' : ''}">
+            <input type="checkbox" data-check="${it.id}" ${checked ? 'checked' : ''} />
+            <span class="check-body"><strong>${it.step}</strong>${it.text}</span>
+          </label>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-check]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          state.checks[cb.dataset.check] = cb.checked;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    // Events
+    document.querySelectorAll('#playerSeg button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.players = Number(btn.dataset.p);
+        state.firstPlayer = null;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('optAustralia').addEventListener('click', () => {
+      state.australia = !state.australia;
+      state.milestones = rollMilestones();
+      saveState();
+      render();
+      showToast(state.australia ? '호주 확장 옵션 포함(마일스톤 재추첨)' : '호주 확장 옵션 제외(마일스톤 재추첨)');
+    });
+
+    document.getElementById('optCourt').addEventListener('click', () => {
+      state.court = !state.court;
+      saveState();
+      render();
+      showToast(state.court ? '진보의 궁정 포함: VP 깃발 95칸' : 'VP 깃발 75칸');
+    });
+
+    document.getElementById('toggleEnBtn').addEventListener('click', () => {
+      state.showEn = !state.showEn;
+      saveState();
+      render();
+    });
+
+    document.getElementById('rerollAllBtn').addEventListener('click', () => {
+      state.military = rollMilitary();
+      state.milestones = rollMilestones();
+      state.subStacks = rollSubStacks();
+      saveState();
+      render();
+      showToast('전체 세팅을 새로 섞었어요!');
+    });
+
+    document.getElementById('rerollMilBtn').addEventListener('click', () => {
+      state.military = rollMilitary();
+      saveState();
+      render();
+      showToast('군사 계약·기술을 다시 섞었어요!');
+    });
+
+    document.getElementById('rerollMsBtn').addEventListener('click', () => {
+      state.milestones = rollMilestones();
+      saveState();
+      render();
+      showToast('마일스톤 4장을 다시 뽑았어요!');
+    });
+
+    document.getElementById('rerollSubBtn').addEventListener('click', () => {
+      state.subStacks = rollSubStacks();
+      saveState();
+      render();
+      showToast('특수 도시 건물 더미를 다시 섞었어요!');
+    });
+
+    document.getElementById('pickFirstBtn').addEventListener('click', () => {
+      const players = Array.from({ length: state.players }, (_, i) => i + 1);
+      state.firstPlayer = { order: shuffle(players) };
+      saveState();
+      render();
+      showToast(`선 플레이어: P${state.firstPlayer.order[0]}번!`);
+    });
+
+    document.getElementById('resetChecksBtn').addEventListener('click', () => {
+      state.checks = {};
+      saveState();
+      render();
+      showToast('체크리스트를 초기화했어요.');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const c = getCounts(state.players);
+      const lines = [
+        `[Nucleum: Gibraltar 세팅 - ${state.players}인]`,
+        `옵션: 호주(${state.australia ? 'O' : 'X'}), 진보의 궁정(${state.court ? 'O' : 'X'})`,
+        `VP 깃발: ${state.court ? 95 : 75}칸 | 액션: 기본20+${c.actionAdd} | 계약: 실버${c.silver}/골드${c.gold} | 중립선박: ${c.neutralBoats}척 | 종료조건: ${c.endConditions}개`,
+        state.firstPlayer ? `선 플레이어 순서: ${state.firstPlayer.order.map((n) => `P${n}`).join(' → ')}` : '',
+        '',
+        '[군사 계약 & 기술]',
+        ...state.military.map((s, i) => `${i + 1}) ${s.contract.id} (우라늄 ${s.uraniumCost}) → ${s.tech.id}: ${s.contract.ko}`),
+        '',
+        '[마일스톤 4장]',
+        ...state.milestones.map((m, i) => `${i + 1}) ${m.name} (${m.src})`),
+        '',
+        '[특수 도시 건물 셔플 순서 (위→아래)]',
+        ...[1, 2, 3, 4].map((l) => `Lv.${l}: ${state.subStacks[l].map((b) => b.id).join(' → ')}`)
+      ].filter((x) => x !== '');
+
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('세팅 결과를 복사했어요!');
+      } catch {
+        showToast('복사에 실패했어요. 브라우저 권한을 확인해 주세요.');
+      }
+    });
+
+    ensureRolled();
+    render();
+  </script>
+</body>
+</html>
