@@ -24,6 +24,28 @@
       --purple-soft: #f0eaf7;
       --radius: 16px;
       --shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
+
+      /* Tile palettes */
+      --mc-a: #8c2233;
+      --mc-b: #591222;
+      --mc-line: #c05a6c;
+      --t1-a: #0f6f63;
+      --t1-b: #0a4a44;
+      --t1-line: #3da898;
+      --t2-a: #b0761a;
+      --t2-b: #7a4d0c;
+      --t2-line: #e0ac4f;
+      --t3-a: #a31f34;
+      --t3-b: #6a0f20;
+      --t3-line: #e0607a;
+      --lv1: #1f7a6a;
+      --lv1-soft: #e3f3ef;
+      --lv2: #a56a12;
+      --lv2-soft: #fbf0da;
+      --lv3: #a52a3c;
+      --lv3-soft: #fae7ea;
+      --lv4: #5a4796;
+      --lv4-soft: #ece8f8;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -45,6 +67,14 @@
         --purple: #b79ce0;
         --purple-soft: #2d253a;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+        --lv1: #73c9b8;
+        --lv1-soft: #17332f;
+        --lv2: #e6b45a;
+        --lv2-soft: #382c14;
+        --lv3: #ee8293;
+        --lv3-soft: #3c1c23;
+        --lv4: #b6a5ea;
+        --lv4-soft: #282240;
       }
     }
 
@@ -62,6 +92,21 @@
     .wrap {
       max-width: 960px;
       margin: 0 auto;
+    }
+
+    .sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .ico {
+      width: 24px;
+      height: 24px;
+      display: inline-block;
+      flex: 0 0 auto;
+      vertical-align: middle;
     }
 
     .topbar {
@@ -136,6 +181,7 @@
       border-radius: 10px;
       padding: 3px;
       gap: 3px;
+      flex-wrap: wrap;
     }
 
     .seg button {
@@ -213,41 +259,6 @@
       border-radius: 8px;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .stat {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .stat .k {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .stat .v {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--ink);
-      letter-spacing: -0.015em;
-    }
-
-    .stat .s {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
     .section-head {
       display: flex;
       align-items: center;
@@ -269,26 +280,248 @@
       margin-top: 2px;
     }
 
-    .grid-3 {
+    /* ===== Summary stat cards ===== */
+    .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
     }
 
-    .grid-4 {
+    .stat {
+      --stat-accent: var(--navy);
+      --stat-bg: var(--navy-soft);
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 12px 12px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--stat-accent);
+      opacity: 0.55;
+    }
+
+    .stat-visual {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-ico {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stat-bg);
+      color: var(--stat-accent);
+      border: 1.5px solid color-mix(in srgb, var(--stat-accent) 35%, transparent);
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface) 55%, transparent);
+    }
+
+    .stat-ico .ico { width: 32px; height: 32px; }
+
+    .stat-backs {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 58px;
+    }
+
+    .ct-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ct-wrap small {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .ct-back {
+      position: relative;
+      width: 33px;
+      height: 44px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22), 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+
+    .ct-back::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 3px;
+    }
+
+    .ct-back .ico { width: 17px; height: 17px; opacity: 0.95; }
+    .ct-back.s { background: linear-gradient(150deg, #93a1b1, #596675); }
+    .ct-back.g { background: linear-gradient(150deg, #cf9f33, #86600f); }
+    .ct-back.p { background: linear-gradient(150deg, #8562b0, #4c326d); }
+
+    .stat .k {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .stat .v {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-top: 1px;
+    }
+
+    .stat .s {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* ===== Tile base ===== */
+    .tile {
+      position: relative;
+      border-radius: 15px;
+      padding: 12px 12px 11px;
+      color: #fff8ec;
+      border: 1.5px solid transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 0 0 2px rgba(255, 255, 255, 0.13);
+      overflow: hidden;
+    }
+
+    .tile::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .tile > * { position: relative; z-index: 1; }
+
+    .tile-mc {
+      background:
+        radial-gradient(circle at 14% 0%, rgba(255, 255, 255, 0.2), transparent 46%),
+        linear-gradient(150deg, var(--mc-a), var(--mc-b));
+      border-color: var(--mc-line);
+    }
+
+    .tile-tech.lvl1 {
+      background:
+        radial-gradient(circle at 86% 0%, rgba(255, 255, 255, 0.2), transparent 46%),
+        linear-gradient(150deg, var(--t1-a), var(--t1-b));
+      border-color: var(--t1-line);
+    }
+
+    .tile-tech.lvl2 {
+      background:
+        radial-gradient(circle at 86% 0%, rgba(255, 255, 255, 0.2), transparent 46%),
+        linear-gradient(150deg, var(--t2-a), var(--t2-b));
+      border-color: var(--t2-line);
+    }
+
+    .tile-tech.lvl3 {
+      background:
+        radial-gradient(circle at 86% 0%, rgba(255, 255, 255, 0.2), transparent 46%),
+        linear-gradient(150deg, var(--t3-a), var(--t3-b));
+      border-color: var(--t3-line);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .tile-id {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .tile-kind {
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0.88;
+      margin-left: auto;
+      letter-spacing: 0.02em;
+    }
+
+    .tile-short {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .tile-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      opacity: 0.88;
+      margin-top: 4px;
+    }
+
+    .tile .en-note {
+      color: rgba(255, 255, 255, 0.72);
+      opacity: 0.95;
+    }
+
+    .en-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* ===== Military slot ===== */
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 12px;
     }
 
     .slot {
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 13px;
+      border-radius: 16px;
+      padding: 10px;
       background: var(--surface-soft);
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
 
     .slot-head {
@@ -296,6 +529,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      margin-bottom: 7px;
     }
 
     .pill {
@@ -312,72 +546,449 @@
     .pill.gold { background: var(--gold-soft); color: var(--gold); }
     .pill.purple { background: var(--purple-soft); color: var(--purple); }
 
-    .mc-box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-    }
-
-    .mc-title {
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 3px;
-    }
-
-    .mc-desc {
-      font-size: 13px;
-      color: var(--ink);
-    }
-
-    .en-note {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.4;
-    }
-
-    .arrow-down {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .ms-card {
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 12px;
-      background: var(--surface-soft);
+    .pair-arrow {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .ms-num {
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       font-size: 11px;
       font-weight: 800;
-      color: var(--sage);
+      color: var(--muted);
+      padding: 4px 0;
     }
 
-    .ms-title {
-      font-size: 15px;
+    /* Contract pictogram */
+    .mc-pic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 94px;
+      padding: 8px 2px 10px;
+    }
+
+    .pic-item {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pic-item .ico {
+      width: 44px;
+      height: 44px;
+      color: #ffe9c9;
+    }
+
+    .pic-count {
+      position: absolute;
+      right: -9px;
+      bottom: -9px;
+      background: #ffcf6b;
+      color: #4a1a1a;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #fff3d6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .pic-item .pic-bolt {
+      position: absolute;
+      left: -7px;
+      top: -7px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #ffd75e;
+      border: 1.5px solid #fff3d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .pic-item .pic-bolt .ico {
+      width: 14px;
+      height: 14px;
+      color: #3a2404;
+    }
+
+    .pic-plus {
+      font-size: 22px;
+      font-weight: 900;
+      opacity: 0.85;
+    }
+
+    .pic-gib {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pic-gib .pic-ico {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pic-gib .ico {
+      width: 44px;
+      height: 44px;
+      color: #ffe9c9;
+    }
+
+    .pic-cap {
+      font-size: 10px;
       font-weight: 800;
+      opacity: 0.9;
+    }
+
+    /* Rail connection pictogram */
+    .mc-pic.net { gap: 3px; }
+
+    .net-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .net-node b {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff8ec;
+      color: #7a1d2b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 3px rgba(122, 29, 43, 0.25), 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .net-node .net-gib-ico {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .net-node .net-gib-ico .ico {
+      width: 31px;
+      height: 31px;
+      color: #ffe9c9;
+    }
+
+    .net-node small {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.92;
+    }
+
+    .net-link {
+      flex: 1 1 36px;
+      min-width: 32px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding-bottom: 16px;
+    }
+
+    .net-dash {
+      flex: 1;
+      border-top: 2px dashed rgba(255, 255, 255, 0.55);
+    }
+
+    .net-link .ico {
+      width: 25px;
+      height: 25px;
+      color: #ffd98a;
+    }
+
+    /* Tech tile internals */
+    .crest {
+      width: 36px;
+      height: 40px;
+      flex: 0 0 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0.28));
+      color: #fff8ec;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+      padding-bottom: 1px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .crest-2 { font-size: 14px; }
+    .crest-3 { font-size: 11px; }
+
+    .tech-heading {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .tech-heading .tile-id { font-size: 10px; padding: 1px 6px; }
+
+    .tech-title {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+
+    .ur-cost {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px 8px 3px 5px;
+    }
+
+    .ur-pips {
+      display: inline-flex;
+      gap: 1px;
+    }
+
+    .ur-pip .ico { width: 17px; height: 17px; }
+    .ur-pip.on { color: #d6ff7a; filter: drop-shadow(0 0 3px rgba(214, 255, 122, 0.55)); }
+    .ur-pip.off { color: rgba(255, 255, 255, 0.28); }
+
+    .ur-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+
+    .ur-label b { font-size: 11.5px; font-weight: 900; }
+
+    .tech-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      align-content: center;
+      gap: 5px;
+      min-height: 78px;
+      padding: 8px 2px 9px;
+    }
+
+    .ico-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 47px;
+      padding: 6px 5px 4px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+    }
+
+    .ico-chip .ico {
+      width: 26px;
+      height: 26px;
+      color: #fff3dd;
+    }
+
+    .ico-chip b {
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: #ffe7b8;
+      line-height: 1.2;
+    }
+
+    .strip-sep {
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0.82;
+      padding: 0 1px;
+    }
+
+    /* ===== Milestones ===== */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .ms-tile {
+      --src: var(--sage);
+      --src-soft: var(--sage-soft);
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 11px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ms-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--src);
+    }
+
+    .ms-tile.src-sage { --src: var(--sage); --src-soft: var(--sage-soft); }
+    .ms-tile.src-terra { --src: var(--terracotta); --src-soft: var(--terracotta-soft); }
+    .ms-tile.src-gold { --src: var(--gold); --src-soft: var(--gold-soft); }
+
+    .ms-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .ms-track {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .ms-emblem {
+      position: relative;
+      width: 72px;
+      height: 82px;
+      margin: 4px auto 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ms-shield {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ms-shield path {
+      fill: var(--src-soft);
+      stroke: var(--src);
+      stroke-width: 2.6;
+      stroke-linejoin: round;
+    }
+
+    .ms-ico {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      color: var(--src);
+      margin-top: -4px;
+    }
+
+    .ms-ico .ico { width: 34px; height: 34px; }
+
+    .ms-bolt {
+      position: absolute;
+      z-index: 2;
+      right: 3px;
+      top: 20px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: #ffcf5c;
+      border: 1.5px solid var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .ms-bolt .ico { width: 14px; height: 14px; color: #3a2404; }
+
+    .ms-count {
+      position: absolute;
+      z-index: 2;
+      left: -3px;
+      top: 1px;
+      background: var(--src);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      line-height: 1.45;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .ms-count { color: #10161d; }
+    }
+
+    .ms-name {
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
     }
 
     .ms-desc {
-      font-size: 12.5px;
+      font-size: 11.8px;
       color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
     }
 
+    .ms-tile .en-note { text-align: center; }
+
+    /* ===== Special urban buildings ===== */
     .stack-col {
       border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 11px;
+      border-radius: 15px;
+      padding: 10px;
       background: var(--surface-soft);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
     }
 
     .stack-title {
@@ -386,41 +997,201 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
     }
 
-    .stack-item {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 8px 9px;
-      font-size: 12px;
-    }
-
-    .stack-item-head {
-      display: flex;
-      justify-content: space-between;
+    .stack-lvl {
+      display: inline-flex;
       align-items: center;
-      font-weight: 800;
-      margin-bottom: 3px;
+      gap: 5px;
     }
 
-    .stack-vp {
-      font-size: 11px;
-      color: var(--gold);
+    .stack-lvl .ico { width: 17px; height: 17px; color: var(--lv); }
+
+    .stack-col.lvl1 { --lv: var(--lv1); --lv-soft: var(--lv1-soft); }
+    .stack-col.lvl2 { --lv: var(--lv2); --lv-soft: var(--lv2-soft); }
+    .stack-col.lvl3 { --lv: var(--lv3); --lv-soft: var(--lv3-soft); }
+    .stack-col.lvl4 { --lv: var(--lv4); --lv-soft: var(--lv4-soft); }
+
+    .stack-hint {
+      font-size: 10.5px;
+      color: var(--muted);
       font-weight: 700;
     }
 
-    .stack-effect {
-      color: var(--ink);
-      font-size: 12px;
+    .sub-tile {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--lv);
+      border-radius: 12px;
+      padding: 9px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
     }
 
-    .stack-score {
+    .sub-tile.lvl1 { --lv: var(--lv1); --lv-soft: var(--lv1-soft); }
+    .sub-tile.lvl2 { --lv: var(--lv2); --lv-soft: var(--lv2-soft); }
+    .sub-tile.lvl3 { --lv: var(--lv3); --lv-soft: var(--lv3-soft); }
+    .sub-tile.lvl4 { --lv: var(--lv4); --lv-soft: var(--lv4-soft); }
+
+    .sub-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-order {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--lv);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      flex: 0 0 21px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sub-order { color: #111820; }
+    }
+
+    .sub-id {
+      font-size: 11px;
+      font-weight: 800;
       color: var(--muted);
-      font-size: 11.5px;
-      margin-top: 2px;
+      letter-spacing: 0.02em;
     }
 
+    .lvbar {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .lvbar i {
+      width: 9px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+
+    .lvbar i.on {
+      background: var(--lv);
+      border-color: var(--lv);
+    }
+
+    .sub-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .sub-strip .ico-chip {
+      min-width: 46px;
+      padding: 5px 4px 3px;
+      background: var(--lv-soft);
+      border: 1px solid color-mix(in srgb, var(--lv) 28%, transparent);
+    }
+
+    .sub-strip .ico-chip .ico {
+      width: 24px;
+      height: 24px;
+      color: var(--lv);
+    }
+
+    .sub-strip .ico-chip b {
+      font-size: 9px;
+      color: var(--ink);
+    }
+
+    .sub-short {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .sub-effect {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .sub-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .sub-vp-text {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.35;
+      padding-bottom: 3px;
+    }
+
+    /* Laurel VP badge */
+    .vp-badge {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      margin: -4px -3px -3px 0;
+      color: var(--gold);
+    }
+
+    .laurel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .laurel-leaves ellipse { fill: currentColor; opacity: 0.88; }
+
+    .laurel-center {
+      fill: var(--gold-soft);
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .vp-num {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 14px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .vp-unit {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 34px;
+      text-align: center;
+      font-size: 7.5px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.01em;
+      line-height: 1;
+    }
+
+    /* ===== Checklist & notes ===== */
     .checklist {
       display: flex;
       flex-direction: column;
@@ -522,9 +1293,213 @@
     }
 
     .toast.show { opacity: 1; }
+
+    @media (max-width: 420px) {
+      header h1 { font-size: 22px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .stat .v { font-size: 20px; }
+    }
   </style>
 </head>
 <body>
+  <!-- ===== Inline SVG icon sprite (no external assets) ===== -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-flag" viewBox="0 0 24 24">
+      <path d="M5.5 2.5h2.2v19H5.5z" fill="currentColor"/>
+      <path d="M7.7 3.2c3.8-1.6 6.8 1.6 11 0v9.2c-4.2 1.6-7.2-1.6-11 0z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-action" viewBox="0 0 24 24">
+      <path d="M8.2 2.2h7.6l6 6v7.6l-6 6H8.2l-6-6V8.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M13.4 5.2 7.6 12.8h4l-1 6 5.8-7.6h-4z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24">
+      <rect x="5" y="2.2" width="14" height="19.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="12" cy="9.3" r="3" fill="currentColor"/>
+      <path d="M8.2 16h7.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-contractCard" viewBox="0 0 24 24">
+      <rect x="4.4" y="2.6" width="15.2" height="18.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 6.4l1.7 3.4 3.8.5-2.7 2.7.6 3.8L12 15l-3.4 1.8.6-3.8-2.7-2.7 3.8-.5z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-boat" viewBox="0 0 24 24">
+      <path d="M2.5 14.5h19l-2.2 4.5H5z" fill="currentColor"/>
+      <rect x="7" y="8" width="8" height="6" fill="currentColor"/>
+      <rect x="14.5" y="3.5" width="2.5" height="11" fill="currentColor"/>
+      <path d="M3 21.2c1.5.8 3 .8 4.5 0s3-.8 4.5 0 3 .8 4.5 0 3-.8 4.5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/>
+      <path d="M19 2.2l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-uranium" viewBox="0 0 24 24">
+      <path d="M12 1.8 20.4 6.7v10.6L12 22.2 3.6 17.3V6.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.1" fill="currentColor"/>
+      <path d="M12 9.4V6.1M13.9 13l3 1.7M10.1 13l-3 1.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-nucleum" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.6" fill="currentColor"/>
+      <path d="M12 1.4v3.4M12 19.2v3.4M1.4 12h3.4M19.2 12h3.4M4.5 4.5l2.4 2.4M17.1 17.1l2.4 2.4M19.5 4.5l-2.4 2.4M6.9 17.1l-2.4 2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-worker" viewBox="0 0 24 24">
+      <circle cx="12" cy="15.6" r="4.6" fill="currentColor"/>
+      <path d="M5.9 10.8c.3-4 2.9-6.9 6.1-6.9s5.8 2.9 6.1 6.9z" fill="currentColor"/>
+      <rect x="4.3" y="10.2" width="15.4" height="2.4" rx="1.2" fill="currentColor"/>
+      <rect x="11.1" y="3.2" width="1.8" height="4" rx=".9" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-thaler" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M8 8.6h8M12 8.6v7.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-achievement" viewBox="0 0 24 24">
+      <path d="M6.4 2.6h11.2v4.4c0 3.4-2.2 6-5.6 6.6-3.4-.6-5.6-3.2-5.6-6.6z" fill="currentColor"/>
+      <path d="M6.4 4.2H2.9v1.7c0 2.3 1.4 3.8 3.6 4.2V8.2c-1-.3-1.7-1-1.7-2.3V4.2zM17.6 4.2h3.5v1.7c0 2.3-1.4 3.8-3.6 4.2V8.2c1-.3 1.7-1 1.7-2.3V4.2z" fill="currentColor"/>
+      <rect x="11" y="13.4" width="2" height="3.6" fill="currentColor"/>
+      <rect x="7.6" y="16.8" width="8.8" height="2.1" rx=".8" fill="currentColor"/>
+      <rect x="5.8" y="19.6" width="12.4" height="2.3" rx="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-lightning" viewBox="0 0 24 24">
+      <path d="M13.6 1.6 4.4 13.7h5.3L8.4 22.4l9.2-12.6h-5.5z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-energize" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M13.2 5.4 7.4 12.7h3.7L10.4 18.6 16.6 11h-3.9z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-coal" viewBox="0 0 24 24">
+      <path d="M3.2 14.8 5.8 8l4.6 1.6L13 4.8l4.6 2.6L21 11.2l-1.6 6.2-3.8 3H8z" fill="currentColor"/>
+      <path d="M5.8 8l4.6 1.6L13 4.8l4.6 2.6-2.8 3.6-6.2-.6z" fill="currentColor" opacity=".55"/>
+    </symbol>
+    <symbol id="i-mine" viewBox="0 0 24 24">
+      <path d="M1.8 21 8.6 6.4l3.7 6.4 2.4-3.4L22.2 21z" fill="currentColor"/>
+      <path d="M9.4 21v-4.2a2.7 2.7 0 0 1 5.4 0V21z" fill="rgba(0,0,0,.38)"/>
+    </symbol>
+    <symbol id="i-uraniumMine" viewBox="0 0 24 24">
+      <path d="M11 2l4.2 4.6L13.8 21h-5.6L6.8 6.6z" fill="currentColor"/>
+      <path d="M5 10.5 7.6 12 7 21H3.2v-8.4z" fill="currentColor" opacity=".7"/>
+      <path d="M19 10.5 16.4 12l.6 9h3.8v-8.4z" fill="currentColor" opacity=".7"/>
+      <path d="M11 2l1.8 4.6h-3.6z" fill="rgba(0,0,0,.28)"/>
+    </symbol>
+    <symbol id="i-tech" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <rect x="10.4" y="1" width="3.2" height="5" rx="1.2"/>
+        <rect x="10.4" y="18" width="3.2" height="5" rx="1.2"/>
+        <rect x="1" y="10.4" width="5" height="3.2" rx="1.2"/>
+        <rect x="18" y="10.4" width="5" height="3.2" rx="1.2"/>
+        <rect x="10.4" y="1" width="3.2" height="5" rx="1.2" transform="rotate(45 12 12)"/>
+        <rect x="10.4" y="18" width="3.2" height="5" rx="1.2" transform="rotate(45 12 12)"/>
+        <rect x="1" y="10.4" width="5" height="3.2" rx="1.2" transform="rotate(45 12 12)"/>
+        <rect x="18" y="10.4" width="5" height="3.2" rx="1.2" transform="rotate(45 12 12)"/>
+        <circle cx="12" cy="12" r="7"/>
+      </g>
+      <circle cx="12" cy="12" r="3" fill="rgba(0,0,0,.35)"/>
+    </symbol>
+    <symbol id="i-income" viewBox="0 0 24 24">
+      <path d="M2 21h4.6v-4.4h4.8v-4.4h4.8V7.8H21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M16.6 3.6H21V8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 3.6 14 10.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-extra" viewBox="0 0 24 24">
+      <path d="M5.6 2.6h12.8M5.6 21.4h12.8M7.2 2.6c0 5.2 4.8 5.8 4.8 9.4s-4.8 4.2-4.8 9.4M16.8 2.6c0 5.2-4.8 5.8-4.8 9.4s4.8 4.2 4.8 9.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-recharge" viewBox="0 0 24 24">
+      <path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M20.6 3.4v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24">
+      <path d="M7.4 11V8.2c0-2.8 2-4.9 4.6-4.9 2.2 0 4 1.4 4.5 3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="4.4" y="10.8" width="15.2" height="10.6" rx="2.4" fill="currentColor"/>
+      <circle cx="12" cy="15.6" r="1.8" fill="rgba(0,0,0,.4)"/>
+      <rect x="11.1" y="16.2" width="1.8" height="3.4" rx=".9" fill="rgba(0,0,0,.4)"/>
+    </symbol>
+    <symbol id="i-residency" viewBox="0 0 24 24">
+      <path d="M12 2.6 2.4 10.8h2.8V21h5.4v-5.6h2.8V21h5.4v-10.2h2.8z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-factory" viewBox="0 0 24 24">
+      <path d="M2.5 21V12.8L7 15.2v-2.4l4.6 2.4V8.4h3.6v8.4l4.8-2.8V21z" fill="currentColor"/>
+      <rect x="15.8" y="2.6" width="3" height="13" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24">
+      <path d="M8.6 2.2h6.8v2.2h-1.2v5.2l5 8.9c.6 1-.2 2.3-1.4 2.3H5.8c-1.2 0-2-1.3-1.4-2.3l5-8.9V4.4H8.6z" fill="currentColor"/>
+      <path d="M8.4 14.6h7.2l2.2 4H6.6z" fill="rgba(0,0,0,.32)"/>
+    </symbol>
+    <symbol id="i-special" viewBox="0 0 24 24">
+      <path d="M12 1.8 4 8h16z" fill="currentColor"/>
+      <path d="M12 4.1l.7 1.4 1.5.2-1.1 1.1.3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1.1 1.5-.2z" fill="rgba(0,0,0,.35)"/>
+      <rect x="5" y="9.2" width="2.4" height="8.8" fill="currentColor"/>
+      <rect x="10.8" y="9.2" width="2.4" height="8.8" fill="currentColor"/>
+      <rect x="16.6" y="9.2" width="2.4" height="8.8" fill="currentColor"/>
+      <rect x="3.6" y="18.8" width="16.8" height="2.4" rx=".8" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-gov" viewBox="0 0 24 24">
+      <path d="M12 2c3.2 2.4 5 5.2 5.2 8H6.8C7 7.2 8.8 4.4 12 2z" fill="currentColor"/>
+      <rect x="4.4" y="10.8" width="15.2" height="1.8" fill="currentColor"/>
+      <rect x="5.6" y="12.8" width="2.2" height="6.2" fill="currentColor"/>
+      <rect x="10.9" y="12.8" width="2.2" height="6.2" fill="currentColor"/>
+      <rect x="16.2" y="12.8" width="2.2" height="6.2" fill="currentColor"/>
+      <rect x="3.6" y="19.4" width="16.8" height="2.2" rx=".8" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-turbine" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <rect x="11.3" y="0.7" width="1.4" height="6.6" rx=".7"/>
+        <rect x="11.3" y="0.7" width="1.4" height="6.6" rx=".7" transform="rotate(120 12 7.5)"/>
+        <rect x="11.3" y="0.7" width="1.4" height="6.6" rx=".7" transform="rotate(240 12 7.5)"/>
+        <path d="M11.2 22h1.6l-.3-12.6h-1z"/>
+        <rect x="8.8" y="20.9" width="6.4" height="1.5" rx=".75"/>
+        <circle cx="12" cy="7.5" r="2"/>
+      </g>
+    </symbol>
+    <symbol id="i-rail" viewBox="0 0 24 24">
+      <path d="M9.6 2.6 5.2 21M14.4 2.6 18.8 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M7.9 7.4h8.2M6.7 12.6h10.6M5.4 17.8h13.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-city" viewBox="0 0 24 24">
+      <path d="M2.6 21V12.4h4.2V21zM7.8 21V6.8h5.2V21zM14 21V10.2h3.4V21zM18.4 21v-6.6h3V21z" fill="currentColor"/>
+      <g fill="rgba(0,0,0,.33)">
+        <rect x="9.2" y="9.2" width="1.6" height="1.8"/><rect x="9.2" y="12.6" width="1.6" height="1.8"/><rect x="9.2" y="16" width="1.6" height="1.8"/>
+        <rect x="3.9" y="14.2" width="1.6" height="1.8"/>
+        <rect x="15" y="12.2" width="1.5" height="1.8"/><rect x="15" y="15.6" width="1.5" height="1.8"/>
+      </g>
+    </symbol>
+    <symbol id="i-urban" viewBox="0 0 24 24">
+      <rect x="4.4" y="2.8" width="15.2" height="18.6" rx="1.6" fill="currentColor"/>
+      <g fill="rgba(0,0,0,.35)">
+        <rect x="7" y="5.6" width="3" height="3"/>
+        <rect x="14" y="5.6" width="3" height="3"/>
+        <rect x="7" y="10.6" width="3" height="3"/>
+        <rect x="14" y="10.6" width="3" height="3"/>
+        <rect x="10.5" y="15.8" width="3" height="5.6"/>
+      </g>
+    </symbol>
+    <symbol id="i-gibraltar" viewBox="0 0 24 24">
+      <path d="M2 21.4 7 12l2.8 2.6L10.5 6.2h6.8l4.3 15.2z" fill="currentColor"/>
+      <path d="M10.8 8.4V3.4h1.3v1.4h1.2V3.4h1.6v1.4h1.2V3.4h1.3v5z" fill="currentColor"/>
+      <path d="M11.4 21.4v-3.6a2.6 2.6 0 0 1 5.2 0v3.6z" fill="rgba(0,0,0,.35)"/>
+    </symbol>
+    <symbol id="i-train" viewBox="0 0 24 24">
+      <rect x="3" y="8.4" width="13" height="8" rx="1.6" fill="currentColor"/>
+      <path d="M15.6 10.2h3l2.4 3.2v3h-5.4z" fill="currentColor"/>
+      <rect x="5.8" y="4.6" width="2.6" height="4" rx=".6" fill="currentColor"/>
+      <circle cx="6.8" cy="17.8" r="2.2" fill="currentColor"/>
+      <circle cx="16" cy="17.8" r="2.2" fill="currentColor"/>
+      <path d="M2 21.4h20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-shipping" viewBox="0 0 24 24">
+      <circle cx="12" cy="3.8" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 6v15M8 10h8M4.5 14.5c.8 4.2 3.8 6.8 7.5 7.3 3.7-.5 6.7-3.1 7.5-7.3M4.5 14.5l-1.2 3M4.5 14.5l3.2-.8M19.5 14.5l1.2 3M19.5 14.5l-3.2-.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-vp" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 6.3l1.8 3.7 4 .6-2.9 2.8.7 4L12 15.4l-3.6 1.9.7-4-2.9-2.7 4-.6z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-milestone" viewBox="0 0 24 24">
+      <path d="M12 2 20 5v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 6.5l1.5 3.1 3.4.4-2.5 2.3.6 3.4L12 14l-3 1.7.6-3.4-2.5-2.3 3.4-.4z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24">
+      <path d="M12 2.6 4.2 11.8h4.8V21.4h6v-9.6h4.8z" fill="currentColor"/>
+    </symbol>
+  </svg>
+
   <main class="wrap">
     <div class="topbar">
       <a class="back-link" href="../">← 게임 목록</a>
@@ -699,6 +1674,89 @@
       ]
     };
 
+    /* ===== Visual metadata (keyed by ID; rule text above is untouched) ===== */
+    const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+
+    const CONTRACT_VISUAL = {
+      MC1: { type: 'net', code: 'Z', city: '사라고사', short: '사라고사 ↔ 지브롤터 연결' },
+      MC2: { type: 'net', code: 'P', city: '포르투', short: '포르투 ↔ 지브롤터 연결' },
+      MC3: { type: 'count', icon: 'residency', n: 3, short: '주거 3채 + 지브롤터' },
+      MC4: { type: 'count', icon: 'factory', n: 2, bolt: true, short: '전력 공장 2개 + 지브롤터' },
+      MC5: { type: 'count', icon: 'lab', n: 1, bolt: true, short: '전력 연구소 1개 + 지브롤터' },
+      MC6: { type: 'count', icon: 'special', n: 2, short: '특수 도시 건물 2개 + 지브롤터' },
+      MC7: { type: 'count', icon: 'turbine', n: 2, short: '터빈 2개 + 지브롤터' },
+      MC8: { type: 'count', icon: 'boat', n: 3, short: '선박 3척 + 지브롤터' }
+    };
+
+    const TECH_VISUAL = {
+      T1A: { short: '선박마다 수입 +1칸', strip: [{ i: 'boat', b: '선박' }, '→', { i: 'income', b: '+1칸' }] },
+      T1B: { short: '선박마다 탈러 +1 · 업적 +1', strip: [{ i: 'boat', b: '선박' }, '→', { i: 'thaler', b: '+1' }, { i: 'achievement', b: '+1' }] },
+      T1C: { short: '석탄 -2탈러 · 누클레움 +1', strip: [{ i: 'coal', b: '석탄' }, { i: 'thaler', b: '-2' }, { i: 'nucleum', b: '+1' }] },
+      T2A: { short: '재충전: 우라늄 2개 또는 Lv.2 기술', strip: [{ i: 'recharge', b: '재충전' }, '→', { i: 'uranium', b: '2개' }, '또는', { i: 'tech', b: 'Lv.2' }] },
+      T2B: { short: '특수 건물마다 액션 타일 1장', strip: [{ i: 'special', b: '특수건물' }, '→', { i: 'action', b: '액션 타일' }] },
+      T2C: { short: '전력 공급 시 +2 전력', strip: [{ i: 'energize', b: '전력 공급' }, '→', { i: 'lightning', b: '+2' }] },
+      T3A: { short: '마일스톤 배수 +1 / +2', strip: [{ i: 'milestone', b: '마일스톤' }, '→', { i: 'up', b: '×+1' }, { i: 'up', b: '13↑×+2' }] },
+      T3B: { short: '특수 건물당 4점', strip: [{ i: 'special', b: '특수건물' }, '→', { i: 'vp', b: '4점' }] },
+      T3C: { short: '수입 트랙 마지막 3칸당 5점', strip: [{ i: 'income', b: '수입' }, '→', { i: 'vp', b: '5점' }] }
+    };
+
+    const MS_VISUAL = {
+      BM1: { icon: 'urban', count: '×2' },
+      BM2: { icon: 'residency' },
+      BM3: { icon: 'factory' },
+      BM4: { icon: 'lab' },
+      BM5: { icon: 'mine' },
+      BM6: { icon: 'turbine' },
+      BM7: { icon: 'rail', count: '×2' },
+      BM8: { icon: 'city', bolt: true },
+      GM1: { icon: 'special' },
+      AM1: { icon: 'shipping' }
+    };
+
+    const SUB_VISUAL = {
+      'L1-1': { short: '일꾼 할인 산업화', chips: [{ i: 'worker', b: '-1' }, { i: 'factory', b: '산업화' }], vp: 2, per: false },
+      'L1-2': { short: '탈러 4 획득', chips: [{ i: 'thaler', b: '+4' }], vp: 4, per: false },
+      'L1-3': { short: '무료 개발', chips: [{ i: 'thaler', b: '0' }, { i: 'tech', b: '개발' }], vp: 4, per: false },
+      'L1-4': { short: '업적 토큰 +4', chips: [{ i: 'achievement', b: '+4' }], vp: 2, per: false },
+      'L2-1': { short: '일꾼 4명 획득', chips: [{ i: 'worker', b: '+4' }], vp: 3, per: false },
+      'L2-2': { short: '탈러 수입 +1 · 무료 석탄', chips: [{ i: 'income', b: '탈러+1' }, { i: 'lightning', b: '무료석탄' }, { i: 'mine', b: '석탄광' }], vp: 4, per: false },
+      'L2-3': { short: '특수 액션 타일 2장', chips: [{ i: 'action', b: '×2' }], vp: 4, per: false },
+      'L2-4': { short: '수입 +2칸 · 특수 건물 점수', chips: [{ i: 'income', b: '+2' }, { i: 'special', b: '1/개' }], vp: 1, per: true },
+      'L3-1': { short: 'Lv.2 기술 + 계약 보상', chips: [{ i: 'unlock', b: 'Lv.2' }, { i: 'contractCard', b: '보상' }], vp: 5, per: false },
+      'L3-2': { short: '수입 +2 · 우라늄 광산', chips: [{ i: 'income', b: '+2' }, { i: 'uraniumMine', b: '최대3' }], vp: 4, per: false },
+      'L3-3': { short: 'Lv.2 기술 2개', chips: [{ i: 'tech', b: 'Lv.2' }, { i: 'unlock', b: '×2' }], vp: 5, per: false },
+      'L3-4': { short: '수입 +2 · Lv.3·4 건물 점수', chips: [{ i: 'income', b: '+2' }, { i: 'urban', b: '2/개' }], vp: 2, per: true },
+      'L4-1': { short: '탈러 수입 +4 · 추가 턴', chips: [{ i: 'income', b: '탈러+4' }, { i: 'extra', b: '추가턴' }], vp: 9, per: false },
+      'L4-2': { short: '일꾼 수입 +3 · 계약 보상 ×3', chips: [{ i: 'income', b: '일꾼+3' }, { i: 'contractCard', b: '×3' }], vp: 9, per: false },
+      'L4-3': { short: 'VP 수입 +4 · 전력 건물 점수', chips: [{ i: 'income', b: 'VP+4' }, { i: 'lightning', b: '1/개' }], vp: 1, per: true },
+      'L4-4': { short: '수입 +3 · 정부 건물 점수', chips: [{ i: 'income', b: '+3' }, { i: 'gov', b: '4/개' }], vp: 4, per: true }
+    };
+
+    const icon = (name, extraClass = '') =>
+      `<svg class="ico ${extraClass}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
+
+    function stripHtml(items) {
+      return (items || []).map((it) => {
+        if (typeof it === 'string') return `<span class="strip-sep" aria-hidden="true">${it}</span>`;
+        return `<span class="ico-chip">${icon(it.i)}${it.b ? `<b>${it.b}</b>` : ''}</span>`;
+      }).join('');
+    }
+
+    function laurelBadge(num, per) {
+      const angles = [34, 57, 80, 103, 126];
+      const leaves = [...angles, ...angles.map((a) => -a)]
+        .map((a) => `<ellipse cx="32" cy="8.5" rx="3" ry="6.2" transform="rotate(${a} 32 32)"/>`)
+        .join('');
+      return `<div class="vp-badge" title="${per ? '개당' : '종료'} ${num} VP">
+        <svg class="laurel" viewBox="0 0 64 64" aria-hidden="true">
+          <g class="laurel-leaves">${leaves}</g>
+          <circle class="laurel-center" cx="32" cy="32" r="19"/>
+        </svg>
+        <span class="vp-num">${num}</span>
+        <span class="vp-unit">${per ? 'VP/개' : 'VP'}</span>
+      </div>`;
+    }
+
     const shuffle = (arr) => {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -814,6 +1872,25 @@
       showToast._timer = setTimeout(() => t.classList.remove('show'), 1800);
     }
 
+    function contractPictogram(cv) {
+      if (cv.type === 'net') {
+        return `<div class="mc-pic net">
+          <div class="net-node"><b>${cv.code}</b><small>${cv.city}</small></div>
+          <div class="net-link"><span class="net-dash"></span>${icon('train')}<span class="net-dash"></span></div>
+          <div class="net-node"><span class="net-gib-ico">${icon('gibraltar')}</span><small>지브롤터</small></div>
+        </div>`;
+      }
+      return `<div class="mc-pic">
+        <div class="pic-item">
+          ${icon(cv.icon)}
+          <span class="pic-count">×${cv.n}</span>
+          ${cv.bolt ? `<span class="pic-bolt">${icon('lightning')}</span>` : ''}
+        </div>
+        <span class="pic-plus">+</span>
+        <div class="pic-gib"><span class="pic-ico">${icon('gibraltar')}</span><span class="pic-cap">지브롤터</span></div>
+      </div>`;
+    }
+
     function render() {
       // Player buttons
       document.querySelectorAll('#playerSeg button').forEach((btn) => {
@@ -840,73 +1917,141 @@
       const vpFlag = state.court ? '95칸' : '75칸';
       const actionTotal = 20 + c.actionAdd;
       const statsHtml = [
-        { k: 'VP 깃발 위치', v: vpFlag, s: state.court ? '진보의 궁정 포함' : '기본/지브롤터' },
-        { k: '액션 타일', v: `${actionTotal}장`, s: `기본 20 + 랜덤 ${c.actionAdd}` },
-        { k: '실버 / 골드 계약', v: `${c.silver} / ${c.gold}`, s: '퍼플은 3종 각 1장' },
-        { k: '중립 선박', v: `${c.neutralBoats}척`, s: '첫 셋업 카드 노선' },
-        { k: '게임 종료 조건', v: `${c.endConditions}개`, s: state.players >= 3 ? '지브롤터 3~4인 규칙' : '2인/솔로 동일' }
+        {
+          accent: 'var(--navy)', bg: 'var(--navy-soft)',
+          visual: `<span class="stat-ico">${icon('flag')}</span>`,
+          k: 'VP 깃발 위치', v: vpFlag, s: state.court ? '진보의 궁정 포함' : '기본/지브롤터'
+        },
+        {
+          accent: 'var(--sage)', bg: 'var(--sage-soft)',
+          visual: `<span class="stat-ico">${icon('action')}</span>`,
+          k: '액션 타일', v: `${actionTotal}장`, s: `기본 20 + 랜덤 ${c.actionAdd}`
+        },
+        {
+          accent: 'var(--gold)', bg: 'var(--gold-soft)',
+          visual: `<div class="stat-backs">
+            <span class="ct-wrap"><span class="ct-back s">${icon('contract')}</span><small>실버</small></span>
+            <span class="ct-wrap"><span class="ct-back g">${icon('contract')}</span><small>골드</small></span>
+            <span class="ct-wrap"><span class="ct-back p">${icon('contract')}</span><small>퍼플</small></span>
+          </div>`,
+          k: '실버 / 골드 계약', v: `${c.silver} / ${c.gold}`, s: '퍼플은 3종 각 1장'
+        },
+        {
+          accent: 'var(--terracotta)', bg: 'var(--terracotta-soft)',
+          visual: `<span class="stat-ico">${icon('boat')}</span>`,
+          k: '중립 선박', v: `${c.neutralBoats}척`, s: '첫 셋업 카드 노선'
+        },
+        {
+          accent: 'var(--purple)', bg: 'var(--purple-soft)',
+          visual: `<span class="stat-ico">${icon('star')}</span>`,
+          k: '게임 종료 조건', v: `${c.endConditions}개`, s: state.players >= 3 ? '지브롤터 3~4인 규칙' : '2인/솔로 동일'
+        }
       ].map((st) => `
-        <div class="stat">
-          <div class="k">${st.k}</div>
-          <div class="v">${st.v}</div>
-          <div class="s">${st.s}</div>
+        <div class="stat" style="--stat-accent:${st.accent}; --stat-bg:${st.bg};">
+          <div class="stat-visual">${st.visual}</div>
+          <div class="stat-body">
+            <div class="k">${st.k}</div>
+            <div class="v">${st.v}</div>
+            <div class="s">${st.s}</div>
+          </div>
         </div>
       `).join('');
       document.getElementById('statsGrid').innerHTML = statsHtml;
 
       // Military
-      document.getElementById('militaryGrid').innerHTML = state.military.map((slot, i) => `
+      document.getElementById('militaryGrid').innerHTML = state.military.map((slot, i) => {
+        const lvl = slot.level;
+        const cv = CONTRACT_VISUAL[slot.contract.id] || { type: 'count', icon: 'urban', n: 1, short: slot.contract.ko };
+        const tv = TECH_VISUAL[slot.tech.id] || { short: slot.tech.ko, strip: [] };
+        const pips = [0, 1].map((k) =>
+          `<span class="ur-pip ${k < slot.uraniumCost ? 'on' : 'off'}">${icon('uranium')}</span>`
+        ).join('');
+        return `
         <div class="slot">
           <div class="slot-head">
-            <span class="pill navy">슬롯 ${i + 1} · Lv.${'I'.repeat(slot.level)}</span>
-            <span class="pill ${slot.uraniumCost === 0 ? 'sage' : slot.uraniumCost === 1 ? 'gold' : 'terra'}">우라늄 비용 ${slot.uraniumCost}</span>
+            <span class="pill navy">슬롯 ${i + 1} · Lv.${ROMAN[lvl]}</span>
           </div>
-          <div class="mc-box">
-            <div class="mc-title">${slot.contract.id} · 군사 계약</div>
-            <div class="mc-desc">${slot.contract.ko}</div>
+          <article class="tile tile-mc">
+            <div class="tile-top">
+              <span class="tile-id">${slot.contract.id}</span>
+              <span class="tile-kind">군사 계약</span>
+            </div>
+            ${contractPictogram(cv)}
+            <div class="tile-short">${cv.short}</div>
+            <div class="tile-desc">${slot.contract.ko}</div>
             ${state.showEn ? `<div class="en-note">${slot.contract.en}</div>` : ''}
-          </div>
-          <div class="arrow-down">▼ 보상 기술</div>
-          <div class="mc-box">
-            <div class="mc-title">${slot.tech.id} · 군사 기술 (Lv.${slot.level})</div>
-            <div class="mc-desc">${slot.tech.ko}</div>
+          </article>
+          <div class="pair-arrow">▼ 보상 기술</div>
+          <article class="tile tile-tech lvl${lvl}">
+            <div class="tile-top">
+              <span class="crest crest-${lvl}">${ROMAN[lvl]}</span>
+              <div class="tech-heading">
+                <span class="tile-id">${slot.tech.id}</span>
+                <span class="tech-title">군사 기술 Lv.${ROMAN[lvl]}</span>
+              </div>
+              <span class="ur-cost" title="우라늄 비용 ${slot.uraniumCost}">
+                <span class="ur-pips">${pips}</span>
+                <span class="ur-label">우라늄 비용 <b>${slot.uraniumCost}</b></span>
+              </span>
+            </div>
+            <div class="tech-strip">${stripHtml(tv.strip)}</div>
+            <div class="tile-short">${tv.short}</div>
+            <div class="tile-desc">${slot.tech.ko}</div>
             ${state.showEn ? `<div class="en-note">${slot.tech.en}</div>` : ''}
-          </div>
-        </div>
-      `).join('');
+          </article>
+        </div>`;
+      }).join('');
 
       // Milestones
       const msPoolLabel = state.australia ? '기본 8 + 지브롤터 1 + 호주 1 (총 10장 중 4장)' : '기본 8 + 지브롤터 1 (총 9장 중 4장)';
       document.getElementById('msSubText').textContent = msPoolLabel;
-      document.getElementById('milestoneGrid').innerHTML = state.milestones.map((m, idx) => `
-        <div class="ms-card">
-          <div class="slot-head">
-            <span class="ms-num">트랙 ${idx + 1}번</span>
-            <span class="pill ${m.src === '지브롤터' ? 'terra' : m.src === '호주' ? 'gold' : 'sage'}">${m.src}</span>
+      document.getElementById('milestoneGrid').innerHTML = state.milestones.map((m, idx) => {
+        const srcClass = m.src === '지브롤터' ? 'terra' : m.src === '호주' ? 'gold' : 'sage';
+        const mv = MS_VISUAL[m.id] || { icon: 'urban' };
+        return `
+        <article class="ms-tile src-${srcClass}">
+          <div class="ms-top">
+            <span class="ms-track">트랙 ${idx + 1}번</span>
+            <span class="pill ${srcClass}">${m.src}</span>
           </div>
-          <div class="ms-title">${m.name}</div>
+          <div class="ms-emblem">
+            <svg class="ms-shield" viewBox="0 0 72 82" aria-hidden="true"><path d="M36 3 66 13v30c0 19-13 30-30 36C19 73 6 62 6 43V13z"/></svg>
+            <span class="ms-ico">${icon(mv.icon)}</span>
+            ${mv.bolt ? `<span class="ms-bolt">${icon('lightning')}</span>` : ''}
+            ${mv.count ? `<span class="ms-count">${mv.count}</span>` : ''}
+          </div>
+          <div class="ms-name">${m.name}</div>
           <div class="ms-desc">${m.desc}</div>
           ${state.showEn ? `<div class="en-note">${m.en}</div>` : ''}
-        </div>
-      `).join('');
+        </article>`;
+      }).join('');
 
       // Special Urban Buildings
       document.getElementById('subGrid').innerHTML = [1, 2, 3, 4].map((lvl) => `
-        <div class="stack-col">
+        <div class="stack-col lvl${lvl}">
           <div class="stack-title">
-            <span>Lv.${'I'.repeat(lvl)} 더미</span>
-            <span style="font-size:11px;color:var(--muted);">위 → 아래</span>
+            <span class="stack-lvl">${icon('urban')} Lv.${ROMAN[lvl]} 더미</span>
+            <span class="stack-hint">위 → 아래</span>
           </div>
-          ${state.subStacks[lvl].map((b, idx) => `
-            <div class="stack-item">
-              <div class="stack-item-head">
-                <span>${idx + 1}. ${b.id}</span>
-                <span class="stack-vp">${b.vp}</span>
+          ${state.subStacks[lvl].map((b, idx) => {
+            const v = SUB_VISUAL[b.id] || { short: b.effect, chips: [], vp: 0, per: false };
+            return `
+            <article class="sub-tile lvl${lvl}">
+              <div class="sub-head">
+                <span class="sub-order">${idx + 1}</span>
+                <span class="sub-id">${b.id}</span>
+                <span class="lvbar" aria-label="레벨 ${lvl}">${[1, 2, 3, 4].map((k) => `<i class="${k <= lvl ? 'on' : ''}"></i>`).join('')}</span>
               </div>
-              <div class="stack-effect">${b.effect}</div>
+              <div class="sub-strip">${stripHtml(v.chips)}</div>
+              <div class="sub-short">${v.short}</div>
+              <div class="sub-effect">${b.effect}</div>
               ${state.showEn ? `<div class="en-note">${b.en}</div>` : ''}
-            </div>
-          `).join('')}
+              <div class="sub-foot">
+                <div class="sub-vp-text">${b.vp}</div>
+                ${laurelBadge(v.vp, v.per)}
+              </div>
+            </article>`;
+          }).join('')}
         </div>
       `).join('');
 
